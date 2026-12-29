@@ -1,1 +1,1 @@
-window.CONFIG = { repo: 'prinstoneantony/duo-budget-data' };
+window.CONFIG = { repo: 'prinstoneantony/duo-budget' };
