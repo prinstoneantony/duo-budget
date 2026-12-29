@@ -5,7 +5,7 @@
 <title>Duo budget</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.github.com; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://api.github.com; img-src 'self' data:">
 <meta name="theme-color" content="#ececec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -101,6 +101,11 @@ input[type=checkbox]{display:inline-block!important;width:22px!important;height:
 .iou{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.iou:last-child{border:0}.iou .mute{display:block}
 .iou button{flex:none;background:var(--ink);color:var(--card)}
 @media(max-width:759px){#owebox{order:-2}}
+.me{display:flex;align-items:center;gap:10px}
+.av{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--card);object-fit:cover;font:900 20px/1 var(--dot);flex:none}
+#avatar{padding:0;width:44px;height:44px;border-radius:50%;background:none;position:relative}
+#avatar.empty::after{content:'+';position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:var(--bad);color:#fff;font:700 14px/17px system-ui}
+#split .av{width:32px;height:32px;font-size:15px}
 </style>
 <script>try{const t=localStorage.getItem('theme');if(t!=='auto')document.documentElement.dataset.mode=t==='dark'?'dark':'light'}catch{document.documentElement.dataset.mode='light'}</script>
 </head>
@@ -110,8 +115,8 @@ input[type=checkbox]{display:inline-block!important;width:22px!important;height:
   <h1><i class="red" aria-hidden="true"></i>Duo budget</h1>
   <p id="gmsg" role="status">Loading</p>
   <form id="lf" hidden novalidate>
-    <label>Your name<input id="nm" maxlength="30" autocomplete="username" required></label>
-    <label>Access key<input id="pw" type="password" autocomplete="current-password" required></label>
+    <label>Username<input id="nm" autocapitalize="none" spellcheck="false" maxlength="30" autocomplete="username" required></label>
+    <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
     <p class="bad" id="le" role="alert"></p>
     <button class="go" id="ls" type="submit">Log in</button>
   </form>
@@ -119,7 +124,7 @@ input[type=checkbox]{display:inline-block!important;width:22px!important;height:
 </div>
 
 <div id="app" hidden>
-<div class="wrap top"><span><i class="red" aria-hidden="true"></i><span id="who"></span></span><button id="budget">Set budget</button></div>
+<div class="wrap top"><span class="me"><button id="avatar" type="button" aria-label="Upload profile photo"></button><input id="photo" type="file" accept="image/*" hidden><span id="who"></span></span><button id="budget">Set budget</button></div>
 <div class="wrap"><nav class="tabs" id="tabs" aria-label="Whose money"></nav></div>
 <div class="wrap nav"><button id="prev" aria-label="Previous month">‹</button><h1 id="month" aria-live="polite"></h1><button id="next" aria-label="Next month">›</button></div>
 <div class="wrap" id="note" role="status" hidden></div>
@@ -144,7 +149,7 @@ input[type=checkbox]{display:inline-block!important;width:22px!important;height:
     <section class="card" id="owebox" hidden><div class="head"><h2>Splits</h2></div><div id="owe"></div></section>
     <section class="card" id="listbox"><div class="head"><h2>Expenses</h2><button id="csv">Export CSV</button></div>
       <input id="q" type="search" placeholder="Search notes or categories" aria-label="Search this month's expenses"><div id="list"></div><button id="more" style="width:100%;margin-top:12px" hidden></button></section>
-    <div class="foot"><button id="backup">Back up everything</button><button id="theme"></button><button id="out">Log out</button></div>
+    <div class="foot"><button id="backup">Back up everything</button><button id="theme"></button><button id="nophoto" hidden>Remove photo</button><button id="out">Log out</button></div>
   </div>
 </main>
 <button id="add">+ Add</button>
@@ -202,11 +207,13 @@ const title=m=>local(m).toLocaleDateString('en-IN',{month:'long',year:'numeric'}
 const add=a=>Math.round(a.reduce((s,x)=>s+x*100,0))/100;
 const money=s=>{const t=String(s).replace(/[₹,\s]/g,'');if(!t)return 0;return /^\d*\.?\d{0,2}$/.test(t)&&+t<1e9?+t:NaN};
 
-let lastUndo=null,token='',me=null,members=[],rows=[],budgets=[],view='me',month=today().slice(0,7),editing=null,dateTouched=false,undoRow=null,tt,loads=0,showAll=false;
+let myPhoto='',lastUndo=null,token='',me=null,members=[],rows=[],budgets=[],view='me',month=today().slice(0,7),editing=null,dateTouched=false,undoRow=null,tt,loads=0,showAll=false;
 // Each person's key opens their own repo and the shared one. The shared one holds totals only.
 const SLOTS=['p1','p2'],REPO=window.CONFIG?.repo;
 let totals={};
 
+const safe=a=>typeof a==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a)?a:'';
+const face=id=>{const a=safe(id===me?myPhoto:totals[id]?.avatar);return a?`<img class="av" src="${a}" alt="">`:`<span class="av" aria-hidden="true">${esc(nameOf(id).slice(0,1).toUpperCase())}</span>`};
 const nameOf=id=>members.find(m=>m.user_id===id)?.name||'?';
 const sum=rs=>add(rs.map(r=>r.amount));
 const everything=()=>[...rows,...theirs().filter(x=>x.received).map(x=>({id:'s-'+x.id,date:x.date,cat:x.cat,note:String(x.note||''),amount:x.share,from:x.from,created_at:x.date}))];
@@ -233,7 +240,7 @@ function tabs(){
 
 function render(){
   const both=view==='both';
-  tabs();$('who').textContent=nameOf(me);$('month').textContent=title(month);
+  tabs();$('who').textContent=nameOf(me);$('avatar').innerHTML=face(me);$('avatar').classList.toggle('empty',!myPhoto);$('nophoto').hidden=!myPhoto;$('month').textContent=title(month);
   const spent=spentFor(month),b=budgetFor(month),aside=both?0:due(me,month),used=add([spent,aside]),left=add([b.total,-used]),over=b.total&&left<0,now=today(),cur=now.slice(0,7);
   const lead=(both?'Together: ':'')+(!b.total?'spent this month':over?'over budget by':month<cur?'left unspent':'left to spend');
   $('lead').textContent=lead[0].toUpperCase()+lead.slice(1);
@@ -264,7 +271,7 @@ function render(){
   $('fore2').classList.toggle('bad',!!(b.total&&fore>b.total));
 
   $('splitbox').hidden=!both;$('catbox').hidden=$('listbox').hidden=both;
-  $('split').innerHTML=!both?'':members.map(p=>{const s=spentBy(p.user_id,month),l=budgetBy(p.user_id,month),d=due(p.user_id,month),u=add([s,d]),pc=Math.round(spent?s/spent*100:0);return `<div class="row"><div><strong>${esc(p.name)}</strong><strong>${inr(s)}</strong></div>${dots(20,spent?s/spent:0,false,`${p.name}: ${pc}% of spending`)}<span class="mute">${pc}% of what you both spent${l?`. ${u>l?`${inr(add([u,-l]))} over a ${inr(l)} budget`:`${inr(add([l,-u]))} left of ${inr(l)}`}`:'. No budget set'}${d?`, after setting aside ${inr(d)} owed`:''}</span></div>`}).join('');
+  $('split').innerHTML=!both?'':members.map(p=>{const s=spentBy(p.user_id,month),l=budgetBy(p.user_id,month),d=due(p.user_id,month),u=add([s,d]),pc=Math.round(spent?s/spent*100:0);return `<div class="row"><div style="align-items:center"><span class="lbl">${face(p.user_id)}<strong style="font-family:inherit;font-size:16px">${esc(p.name)}</strong></span><strong>${inr(s)}</strong></div>${dots(20,spent?s/spent:0,false,`${p.name}: ${pc}% of spending`)}<span class="mute">${pc}% of what you both spent${l?`. ${u>l?`${inr(add([u,-l]))} over a ${inr(l)} budget`:`${inr(add([l,-u]))} left of ${inr(l)}`}`:'. No budget set'}${d?`, after setting aside ${inr(d)} owed`:''}</span></div>`}).join('');
 
   const by={};for(const r of rs)(by[r.cat]??=[]).push(r.amount);
   const cs=CATS.map(([k,n])=>({k,n,s:add(by[k]||[]),l:Number(b.cats[k])||0})).filter(c=>c.s||c.l).sort((a,z)=>z.s-a.s);
@@ -300,7 +307,7 @@ function list(){
 }
 function note(t){$('note').textContent=t;$('note').hidden=!t}
 function toast(t,undo){$('toast').firstElementChild.textContent=t;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,undo?8000:3000)}
-const why=e=>e?.status===401?'Your access key no longer works. Log out and enter a new one.':e?.status===403?"This key can't save. It needs Contents: Read and write.":"Couldn't save. Check your connection and try again.";
+const why=e=>e?.status===401?'Your access key no longer works. It needs to be set up again.':e?.status===403?"This key can't save. It needs Contents: Read and write.":"Couldn't save. Check your connection and try again.";
 async function gh(repo,path,key,body){
   const r=await fetch(`https://api.github.com/repos/${REPO}-${repo}${path}`,{method:body?'PUT':'GET',cache:'no-store',headers:{Authorization:'Bearer '+key,Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
   if(!r.ok)throw Object.assign(new Error('GitHub '+r.status),{status:r.status});
@@ -327,7 +334,7 @@ async function write(repo,file,key,edit,message){
 function apply(d){
   rows=d.expenses.map(e=>({...e,raw:e,full:Number(e.amount)||0,amount:spentOn(e),note:String(e.note||'')}));
   budgets=Object.entries(d.budgets).map(([m,b])=>({month:m,total:Number(b.total)||0,cats:b.cats||{}}));
-  const name=d.name;members=members.filter(m=>m.user_id!==me);members.push({user_id:me,name});
+  myPhoto=safe(d.avatar);const name=d.name;members=members.filter(m=>m.user_id!==me);members.push({user_id:me,name});
   members.sort((a,z)=>a.user_id.localeCompare(z.user_id));
 }
 // The payer counts the whole amount until the other share is received, then only their own part.
@@ -343,7 +350,7 @@ const due=(id,m)=>add(sharesOf(id).filter(x=>!x.received&&x.date.startsWith(m)).
 function summary(d){
   const spent={},now=today();
   for(const e of d.expenses){const m=e.date.slice(0,7);spent[m]=add([spent[m]||0,spentOn(e)])}
-  return {name:d.name,spent,budgets:Object.fromEntries(Object.entries(d.budgets).map(([m,b])=>[m,b.total])),today:{date:now,amount:add(d.expenses.filter(e=>e.date===now).map(spentOn))},
+  return {name:d.name,avatar:safe(d.avatar),spent,budgets:Object.fromEntries(Object.entries(d.budgets).map(([m,b])=>[m,b.total])),today:{date:now,amount:add(d.expenses.filter(e=>e.date===now).map(spentOn))},
     splits:d.expenses.filter(e=>e.split).map(e=>({id:e.id,date:e.date,cat:e.cat,note:e.note,share:e.split.share,received:!!e.split.received}))};
 }
 const share=(id,key,d)=>write('shared',`${id}.json`,key,f=>Object.assign(f,summary(d)),'Update totals');
@@ -366,7 +373,7 @@ async function load(){
     share(user,key,own.data).catch(()=>{});
   }catch(e){
     if(n!==loads)return;
-    const msg=e.status===401?'Your access key no longer works. Log out and enter a new one.':"Can't reach your data. Check your connection, then reload.";
+    const msg=e.status===401?'Your access key no longer works. It needs to be set up again.':"Can't reach your data. Check your connection, then reload.";
     if($('app').hidden)gate(msg,false,true);else note(e.status===401?msg:"Can't refresh right now. These figures may be out of date.");
   }
 }
@@ -374,7 +381,7 @@ function gate(msg,form,out){
   $('app').hidden=true;$('gate').hidden=false;$('gmsg').textContent=msg;$('lf').hidden=!form;$('gout').hidden=!out;
 }
 function session(s){
-  token=s?.token||'';me=s?.me||null;loads++;members=[];rows=[];budgets=[];totals={};view='me';undoRow=null;lastUndo=null;$('toast').hidden=true;
+  token=s?.token||'';me=s?.me||null;loads++;members=[];rows=[];budgets=[];totals={};view='me';myPhoto='';undoRow=null;lastUndo=null;$('toast').hidden=true;
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
   if(!me)return gate('Log in to see your money.',true);
   month=today().slice(0,7);gate('Loading',false,true);load();
@@ -431,6 +438,19 @@ $('date').onchange=()=>{dateTouched=true;picked()};
 $('add').onclick=()=>openX();$('budget').onclick=openB;$('bf').oninput=sums;
 $('xc').onclick=()=>$('xd').close();$('bc').onclick=()=>$('bd').close();
 $('q').oninput=list;
+$('avatar').onclick=()=>$('photo').click();
+// The picture is cropped square and shrunk to 160px before it is saved.
+$('photo').onchange=async()=>{
+  const file=$('photo').files[0];$('photo').value='';if(!file)return;
+  let data;
+  try{
+    const img=await createImageBitmap(file),side=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=160;
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,160,160);g.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,160,160);
+    data=c.toDataURL('image/jpeg',.82);
+  }catch{return toast("That file couldn't be opened. Try a JPG or PNG photo.")}
+  try{await change(f=>f.avatar=data,'Set photo');toast('Photo saved')}catch(x){toast(why(x))}
+};
+$('nophoto').onclick=async()=>{try{await change(f=>delete f.avatar,'Remove photo');toast('Photo removed')}catch(x){toast(why(x))}};
 $('sp').onchange=()=>{shareTyped=false;splitUI()};$('amt').oninput=splitUI;$('share').oninput=()=>{shareTyped=true;splitUI()};
 $('more').onclick=()=>{showAll=!showAll;list()};
 $('prev').onclick=()=>{month=shift(month,-1);render()};$('next').onclick=()=>{month=shift(month,1);render()};
@@ -495,14 +515,29 @@ function save(picked,file){
 }
 $('csv').onclick=()=>save(mine(month),`expenses-${month}.csv`);
 $('backup').onclick=()=>save(everything(),`expenses-all-${today()}.csv`);
+// Each password unlocks that person's access key, kept encrypted in vault.json.
+async function unlock(user,password){
+  const r=await fetch('vault.json',{cache:'no-store'});
+  if(r.status===404)return undefined;
+  if(!r.ok)throw new Error('vault');
+  const v=await r.json(),u=Object.hasOwn(v.users,user)?v.users[user]:null;
+  if(!u)return null;
+  const bytes=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(u.salt),iterations:v.iterations},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  try{return {name:u.name,key:new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(u.iv)},k,bytes(u.data)))}}catch{return null}
+}
 $('lf').onsubmit=async e=>{
   e.preventDefault();if($('ls').disabled)return;
-  const key=$('pw').value.trim(),name=$('nm').value.trim();
-  if(!name||!key){$('le').textContent='Enter your name and access key.';return}
+  const password=$('pw').value.trim(),user=$('nm').value.trim().toLowerCase();
+  if(!user||!password){$('le').textContent='Enter your username and password.';return}
   $('ls').disabled=true;$('le').textContent='';
   try{
+    const who=await unlock(user,password);
+    if(!who){$('le').textContent=who===null?'That username and password do not match.':'Logins are not set up yet.';$('ls').disabled=false;return}
+    const {key,name}=who;
     const found=(await Promise.all(SLOTS.map(id=>readFile(id,'data.json',key).then(f=>({id,f}),x=>{if(x.status===404)return null;throw x})))).filter(Boolean);
-    if(found.length!==1)$('le').textContent=found.length?"This key opens both people's expenses. Make one limited to your own space and the shared one.":"That key can't open a budget. Check you copied all of it.";
+    if(found.length!==1)$('le').textContent=found.length?"This key opens both people's expenses. Make one limited to your own space and the shared one.":"That key can't open your data. It needs to be set up again.";
     else{
       const {id,f}=found[0];
       // Writing the name the first time also proves the key can save.
@@ -512,7 +547,7 @@ $('lf').onsubmit=async e=>{
       try{localStorage.setItem('duo',JSON.stringify(s))}catch{}
       $('pw').value='';session(s);
     }
-  }catch(x){$('le').textContent=x.status===401||x.status===404?"That key can't open your data. Check you copied all of it.":x.status===403?why(x):"Couldn't log in. Check your connection and try again."}
+  }catch(x){$('le').textContent=x.status===401||x.status===404?"That key can't open your data. It needs to be set up again.":x.status===403?why(x):"Couldn't log in. Check your connection and try again."}
   $('ls').disabled=false;
 };
 $('out').onclick=$('gout').onclick=()=>{try{localStorage.removeItem('duo')}catch{}session(null)};
