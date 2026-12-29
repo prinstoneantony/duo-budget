@@ -120,7 +120,7 @@ input:not([type=radio]):not(#q){display:block;width:100%;height:48px;margin-top:
   <div class="col">
     <section class="card"><div class="head"><h2>Expenses</h2><button id="csv">Export CSV</button></div>
       <input id="q" type="search" placeholder="Search notes or categories" aria-label="Search this month's expenses"><div id="list"></div></section>
-    <div class="foot"><button id="pwopen">Change password</button><button id="out">Log out</button></div>
+    <div class="foot"><button id="backup">Back up everything</button><button id="pwopen">Change password</button><button id="out">Log out</button></div>
   </div>
 </main>
 <div id="fade"></div>
@@ -383,13 +383,15 @@ $('pf').onsubmit=async e=>{
   if(error)$('pe').textContent=error.message;else{$('pd').close();toast('Password changed')}
   $('ps').disabled=false;
 };
-$('csv').onclick=()=>{
+function save(picked,file){
   const cell=s=>{s=String(s);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
-  const rs=mine(ids(),month).sort((a,z)=>a.date.localeCompare(z.date));
+  const rs=[...picked].sort((a,z)=>a.date.localeCompare(z.date));
   const text='\ufeffDate,Who,Category,Note,Amount (INR)\n'+rs.map(r=>[r.date,cell(nameOf(r.user_id)),cell(NAME[r.cat]||'Other'),cell(r.note),r.amount].join(',')).join('\n');
   const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:'text/csv'}));
-  a.href=url;a.download=`expenses-${month}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
+  a.href=url;a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('csv').onclick=()=>save(mine(ids(),month),`expenses-${month}.csv`);
+$('backup').onclick=()=>save(rows,`expenses-all-${today()}.csv`);
 $('lf').onsubmit=async e=>{
   e.preventDefault();if($('ls').disabled)return;
   $('ls').disabled=true;$('le').textContent='';
