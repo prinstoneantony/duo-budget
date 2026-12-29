@@ -5,6 +5,7 @@
 <title>Duo budget</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.github.com; img-src 'self' data:">
 <meta name="theme-color" content="#ececec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -86,8 +87,8 @@ input:not([type=radio]):not(#q){display:block;width:100%;height:48px;margin-top:
   <h1><i class="red" aria-hidden="true"></i>Duo budget</h1>
   <p id="gmsg" role="status">Loading</p>
   <form id="lf" hidden>
-    <label>Email<input id="email" type="email" autocomplete="username" required></label>
-    <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+    <label>Your name<input id="nm" maxlength="30" autocomplete="username" required></label>
+    <label>Access key<input id="pw" type="password" autocomplete="current-password" required></label>
     <p class="bad" id="le" role="alert"></p>
     <button class="go" id="ls" type="submit">Log in</button>
   </form>
@@ -120,7 +121,7 @@ input:not([type=radio]):not(#q){display:block;width:100%;height:48px;margin-top:
   <div class="col">
     <section class="card"><div class="head"><h2>Expenses</h2><button id="csv">Export CSV</button></div>
       <input id="q" type="search" placeholder="Search notes or categories" aria-label="Search this month's expenses"><div id="list"></div></section>
-    <div class="foot"><button id="backup">Back up everything</button><button id="pwopen">Change password</button><button id="out">Log out</button></div>
+    <div class="foot"><button id="backup">Back up everything</button><button id="out">Log out</button></div>
   </div>
 </main>
 <div id="fade"></div>
@@ -148,15 +149,8 @@ input:not([type=radio]):not(#q){display:block;width:100%;height:48px;margin-top:
   <div class="acts"><button type="button" id="bc">Cancel</button><button type="submit" id="bs">Save budget</button></div>
 </form></dialog>
 
-<dialog id="pd" aria-labelledby="pt"><form id="pf" novalidate>
-  <h2 id="pt">Change password</h2>
-  <label>New password (8 characters or more)<input id="np" type="password" autocomplete="new-password"></label>
-  <p class="bad" id="pe" role="alert"></p>
-  <div class="acts"><button type="button" id="pc">Cancel</button><button type="submit" id="ps">Save password</button></div>
-</form></dialog>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js" integrity="sha384-sLWJsCmP+Z4Qn+HgF7Hi64Djta4fZMu0fcgi3uUL3GFV/ubx2G86LPOuMf7+ZIyX" crossorigin="anonymous"></script>
 <script src="config.js"></script>
 <script>
 {
@@ -178,7 +172,9 @@ const title=m=>local(m).toLocaleDateString('en-IN',{month:'long',year:'numeric'}
 const add=a=>Math.round(a.reduce((s,x)=>s+x*100,0))/100;
 const money=s=>{const t=String(s).replace(/[₹,\s]/g,'');if(!t)return 0;return /^\d*\.?\d{0,2}$/.test(t)&&+t<1e9?+t:NaN};
 
-let db,me=null,members=[],rows=[],budgets=[],view='me',month=today().slice(0,7),editing=null,dateTouched=false,undoRow=null,tt,loads=0;
+let token='',me=null,members=[],rows=[],budgets=[],view='me',month=today().slice(0,7),editing=null,dateTouched=false,undoRow=null,tt,loads=0;
+// One file per person in the private data repo; each person only writes their own.
+const SLOTS=['p1','p2'],REPO=window.CONFIG?.repo;
 
 const partners=()=>members.filter(m=>m.user_id!==me);
 const nameOf=id=>members.find(m=>m.user_id===id)?.name||'?';
@@ -260,42 +256,59 @@ function list(){
 
 function note(t){$('note').textContent=t;$('note').hidden=!t}
 function toast(t,undo){$('toast').firstElementChild.textContent=t;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,undo?8000:3000)}
-const why=()=>"Couldn't save. Check your connection and try again.";
-function ok({data,error}){if(error)throw error;return data}
-// Supabase returns at most 1000 rows a request.
-async function all(table,order){
-  const out=[];
-  for(;;){
-    let q=db.from(table).select('*');for(const c of order)q=q.order(c);
-    const page=ok(await q.range(out.length,out.length+499));
-    out.push(...page);if(!page.length)return out;
+const why=e=>e?.status===401?'Your access key no longer works. Log out and enter a new one.':e?.status===403?"This key can't save. It needs Contents: Read and write.":"Couldn't save. Check your connection and try again.";
+async function gh(path,key,body){
+  const r=await fetch(`https://api.github.com/repos/${REPO}${path}`,{method:body?'PUT':'GET',cache:'no-store',headers:{Authorization:'Bearer '+key,Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
+  if(!r.ok)throw Object.assign(new Error('GitHub '+r.status),{status:r.status});
+  return r.json();
+}
+const decode=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const encode=s=>{let b='';for(const c of new TextEncoder().encode(s))b+=String.fromCharCode(c);return btoa(b)};
+async function readFile(id,key){
+  const f=await gh(`/contents/data/${id}.json`,key);
+  // Files over 1 MB come without their content, so fetch the blob.
+  const text=decode(f.content||(await gh('/git/blobs/'+f.sha,key)).content);
+  return {sha:f.sha,data:JSON.parse(text)};
+}
+function apply(id,d){
+  members=members.filter(m=>m.user_id!==id);if(d.name)members.push({user_id:id,name:d.name});
+  members.sort((a,z)=>a.user_id.localeCompare(z.user_id));
+  rows=rows.filter(r=>r.user_id!==id).concat(d.expenses.map(e=>({...e,amount:Number(e.amount)||0,note:String(e.note||''),user_id:id})));
+  budgets=budgets.filter(b=>b.user_id!==id).concat(Object.entries(d.budgets).map(([m,b])=>({user_id:id,month:m,total:Number(b.total)||0,cats:b.cats||{}})));
+}
+// Re-reads before writing, so a second device of the same person can't wipe entries.
+async function change(edit,message){
+  const id=me,key=token;
+  for(let tries=1;;tries++){
+    const {sha,data}=await readFile(id,key);edit(data);
+    try{
+      await gh(`/contents/data/${id}.json`,key,{message,sha,content:encode(JSON.stringify(data,null,1))});
+      if(me===id){loads++;apply(id,data);render()}
+      return;
+    }catch(e){if(tries>=3||(e.status!==409&&e.status!==422))throw e}
   }
 }
 async function load(){
   const n=++loads,user=me;
   try{
-    const [m,x,b]=await Promise.all([all('members',['user_id']),all('expenses',['id']),all('budgets',['user_id','month'])]);
+    const files=await Promise.all(SLOTS.map(id=>readFile(id,token)));
     if(n!==loads||user!==me||!user)return;
-    if(!m.some(p=>p.user_id===me))return gate('This login is not on the members list yet. Run setup step 2 in Supabase.',false,true);
-    members=m.sort((a,z)=>a.name.localeCompare(z.name));
-    rows=x.map(r=>({...r,amount:Number(r.amount)}));
-    budgets=b.map(r=>({...r,total:Number(r.total),cats:r.cats||{}}));
+    files.forEach((f,i)=>apply(SLOTS[i],f.data));
     $('gate').hidden=true;$('app').hidden=false;note('');render();
-  }catch{
+  }catch(e){
     if(n!==loads)return;
-    if($('app').hidden){gate("Can't reach your data. Check your connection, then reload.",false,true)}else note("Can't refresh right now. These figures may be out of date.");
+    const msg=e.status===401?'Your access key no longer works. Log out and enter a new one.':"Can't reach your data. Check your connection, then reload.";
+    if($('app').hidden)gate(msg,false,true);else note(e.status===401?msg:"Can't refresh right now. These figures may be out of date.");
   }
 }
 function gate(msg,form,out){
   $('app').hidden=true;$('gate').hidden=false;$('gmsg').textContent=msg;$('lf').hidden=!form;$('gout').hidden=!out;
 }
 function session(s){
-  const id=s?.user?.id||null;
-  if(id&&id===me)return;
-  me=id;members=[];rows=[];budgets=[];view='me';undoRow=null;$('toast').hidden=true;
+  token=s?.token||'';me=s?.me||null;loads++;members=[];rows=[];budgets=[];view='me';undoRow=null;$('toast').hidden=true;
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
-  if(!id)return gate('Log in to see your money.',true);
-  month=today().slice(0,7);gate('Loading',false);load();
+  if(!me)return gate('Log in to see your money.',true);
+  month=today().slice(0,7);gate('Loading',false,true);load();
 }
 
 function openX(r){
@@ -333,8 +346,7 @@ $('d0').onclick=()=>{$('date').value=today();dateTouched=false};
 $('d1').onclick=()=>{const d=new Date();d.setDate(d.getDate()-1);$('date').value=ymd(d);dateTouched=true};
 $('date').onchange=()=>dateTouched=true;
 $('add').onclick=()=>openX();$('budget').onclick=openB;$('bf').oninput=sums;
-$('xc').onclick=()=>$('xd').close();$('bc').onclick=()=>$('bd').close();$('pc').onclick=()=>$('pd').close();
-$('pwopen').onclick=()=>{$('np').value='';$('pe').textContent='';$('pd').showModal()};
+$('xc').onclick=()=>$('xd').close();$('bc').onclick=()=>$('bd').close();
 $('q').oninput=list;
 $('prev').onclick=()=>{month=shift(month,-1);render()};$('next').onclick=()=>{month=shift(month,1);render()};
 $('trend').onclick=e=>{const b=e.target.closest('[data-m]');if(b){month=b.dataset.m;render()}};
@@ -348,23 +360,27 @@ $('xf').onsubmit=async e=>{
   const cat=document.querySelector('[name=cat]:checked').value,was=editing,row={amount:a,cat,date:d,note:$('memo').value.trim()};
   $('xs').disabled=true;$('xe').textContent='';
   try{
-    const saved=ok(await (was?db.from('expenses').update(row).eq('id',was):db.from('expenses').insert(row)).select());
-    if(!saved.length)throw new Error('nothing saved');
+    const id=was||crypto.randomUUID(),at=new Date().toISOString();
+    await change(f=>{
+      const old=f.expenses.find(x=>x.id===id);
+      if(old)Object.assign(old,row);else if(was)throw new Error('gone');else f.expenses.push({id,...row,created_at:at});
+    },was?'Edit expense':'Add expense');
     try{localStorage.setItem('lastCat',cat)}catch{}
-    $('xd').close();month=d.slice(0,7);view='me';toast(was?'Expense updated':inr(a)+' added');await load();
-  }catch{$('xe').textContent=why()}
+    $('xd').close();month=d.slice(0,7);view='me';toast(was?'Expense updated':inr(a)+' added');render();
+  }catch(x){$('xe').textContent=why(x)}
   $('xs').disabled=false;
 };
 $('xdel').onclick=async()=>{
   const r=rows.find(x=>x.id===editing);if(!r)return $('xd').close();
   try{
-    if(!ok(await db.from('expenses').delete().eq('id',r.id).select()).length)throw new Error('nothing deleted');
-    undoRow=r;$('xd').close();toast('Expense deleted',true);await load();
+    await change(f=>f.expenses=f.expenses.filter(x=>x.id!==r.id),'Delete expense');
+    undoRow=r;$('xd').close();toast('Expense deleted',true);
   }catch{$('xe').textContent="Couldn't delete. Check your connection and try again."}
 };
 $('undo').onclick=async()=>{
   const r=undoRow;if(!r)return;undoRow=null;
-  try{ok(await db.from('expenses').insert(r));toast('Expense restored');await load()}catch{undoRow=r;toast(why(),true)}
+  const {user_id,...e}=r;
+  try{await change(f=>{if(!f.expenses.some(x=>x.id===e.id))f.expenses.push(e)},'Restore expense');toast('Expense restored')}catch(x){undoRow=r;toast(why(x),true)}
 };
 $('bf').onsubmit=async e=>{
   e.preventDefault();if($('bs').disabled)return;
@@ -372,16 +388,9 @@ $('bf').onsubmit=async e=>{
   for(const [k] of CATS){const v=money($('lim-'+k).value);if(isNaN(v))good=false;else if(v)cats[k]=v}
   if(!good){$('be').textContent='Use plain amounts, like 30000.';return}
   $('bs').disabled=true;$('be').textContent='';
-  try{ok(await db.from('budgets').upsert({user_id:me,month,total,cats}));$('bd').close();toast('Budget saved');await load()}catch{$('be').textContent=why()}
+  const m=month;
+  try{await change(f=>f.budgets[m]={total,cats},'Save budget');$('bd').close();toast('Budget saved')}catch(x){$('be').textContent=why(x)}
   $('bs').disabled=false;
-};
-$('pf').onsubmit=async e=>{
-  e.preventDefault();if($('ps').disabled)return;
-  if($('np').value.length<8){$('pe').textContent='Use at least 8 characters.';return}
-  $('ps').disabled=true;$('pe').textContent='';
-  const {error}=await db.auth.updateUser({password:$('np').value});
-  if(error)$('pe').textContent=error.message;else{$('pd').close();toast('Password changed')}
-  $('ps').disabled=false;
 };
 function save(picked,file){
   const cell=s=>{s=String(s);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
@@ -394,23 +403,33 @@ $('csv').onclick=()=>save(mine(ids(),month),`expenses-${month}.csv`);
 $('backup').onclick=()=>save(rows,`expenses-all-${today()}.csv`);
 $('lf').onsubmit=async e=>{
   e.preventDefault();if($('ls').disabled)return;
+  const key=$('pw').value.trim(),name=$('nm').value.trim();
+  if(!name||!key){$('le').textContent='Enter your name and access key.';return}
   $('ls').disabled=true;$('le').textContent='';
-  const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('pw').value});
-  if(error)$('le').textContent=error.status===400?'That email and password do not match.':"Couldn't log in. Check your connection and try again.";
-  else $('pw').value='';
+  try{
+    const files=await Promise.all(SLOTS.map(id=>readFile(id,key)));
+    let i=files.findIndex(f=>f.data.name.toLowerCase()===name.toLowerCase());
+    if(i<0)i=files.findIndex(f=>!f.data.name);
+    if(i<0){$('le').textContent=`Type your name as before: ${files.map(f=>f.data.name).join(' or ')}.`}
+    else{
+      token=key;me=SLOTS[i];
+      // A new name claims a free place, which also proves the key can save.
+      if(!files[i].data.name)await change(f=>{if(f.name&&f.name!==name)throw new Error('taken');f.name=name},'Set name');
+      const s={token:key,me};
+      try{localStorage.setItem('duo',JSON.stringify(s))}catch{}
+      $('pw').value='';session(s);
+    }
+  }catch(x){token='';me=null;$('le').textContent=x.status===401||x.status===404?"That key can't open your data. Check you copied all of it.":x.status===403?why(x):"Couldn't log in. Check your connection and try again."}
   $('ls').disabled=false;
 };
-$('out').onclick=$('gout').onclick=()=>db.auth.signOut({scope:'local'});
+$('out').onclick=$('gout').onclick=()=>{try{localStorage.removeItem('duo')}catch{}session(null)};
 
-const C=window.CONFIG||{};
-if(!window.supabase)gate("The page didn't finish loading. Check your connection, then reload.");
-else if(!C.url||!C.key)gate('Almost there: the database is not connected yet.');
+if(!REPO)gate("The page didn't finish loading. Check your connection, then reload.");
 else{
-  db=window.supabase.createClient(C.url,C.key);
-  // Supabase calls made inside this callback can deadlock, so it only schedules the work.
-  db.auth.onAuthStateChange((_,s)=>setTimeout(()=>session(s),0));
+  let s=null;try{s=JSON.parse(localStorage.getItem('duo'))}catch{}
+  session(s);
   // Picks up the other person's entries.
-  const refresh=()=>{if(me&&!document.hidden)load()};
+  const refresh=()=>{if(me&&!document.hidden&&!$('app').hidden)load()};
   document.addEventListener('visibilitychange',refresh);setInterval(refresh,60000);
 }
 }
