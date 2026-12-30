@@ -162,6 +162,12 @@ summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;
 .profile{display:flex;align-items:center;gap:14px}.profile .av{width:72px;height:72px;font-size:30px;background:var(--fill)}
 .profile button{font-size:14px}.pbtns{display:flex;flex-wrap:wrap;gap:8px}
 /* login */
+#load{display:none;grid-template-columns:repeat(5,8px);gap:5px;margin-bottom:16px}#gate.loading #load{display:grid}
+#load i{--x:0;--y:0;width:8px;height:8px;border-radius:50%;background:var(--ink);opacity:.15}
+#load i:nth-child(5n+2){--x:1}#load i:nth-child(5n+3){--x:2}#load i:nth-child(5n+4){--x:3}#load i:nth-child(5n){--x:4}
+#load i:nth-child(n+6){--y:1}#load i:nth-child(n+11){--y:2}#load i:nth-child(n+16){--y:3}#load i:nth-child(n+21){--y:4}
+@keyframes wave{0%,60%,100%{opacity:.15}25%{opacity:1}}
+@media(prefers-reduced-motion:no-preference){#load i{animation:wave 1.3s calc((var(--x) + var(--y))*90ms) infinite}#gate.loading #gmsg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 #gate{max-width:420px;padding:12vh 20px 32px}
 #gate h1{font:900 34px/1.2 var(--dot);margin-bottom:16px}
 #gate form{margin-top:16px}#gate input,#eye{background:var(--card)!important}
@@ -172,8 +178,9 @@ summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;
 </head>
 <body>
 
-<div class="wrap" id="gate">
+<div class="wrap loading" id="gate">
   <h1><i class="red" aria-hidden="true"></i>Duo budget</h1>
+  <div id="load" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <p id="gmsg" role="status">Loading</p>
   <form id="lf" hidden novalidate>
     <label>Username<input id="nm" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" autocomplete="username" required></label>
@@ -311,6 +318,29 @@ function tabs(){
   $('tabs').innerHTML=t.map(([v,n])=>`<button data-v="${v}" aria-pressed="${v===view}">${n}</button>`).join('');
 }
 
+// The budget dots fill up when a month opens, and light up again only where new spending landed.
+// The lit dots are always right straight away; the motion only plays on top of them.
+let barWas={};
+function drawBar(html,key,used){
+  const el=$('bar'),was=barWas;barWas={key,used};
+  if(!html||key!==was.key||!el.firstChild)el.innerHTML=html;
+  else{
+    // Changed in place, so a sync arriving mid-animation does not cut it off.
+    const t=document.createElement('template');t.innerHTML=html;
+    const now=el.firstChild,next=t.content.firstChild;
+    was.on=now.querySelectorAll('.on').length;
+    now.className=next.className;now.setAttribute('aria-label',next.getAttribute('aria-label'));
+    [...next.children].forEach((x,i)=>now.children[i].className=x.className);
+  }
+  const on=[...el.querySelectorAll('.on')];
+  if(!on.length||!on[0].animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  if(key!==was.key)on.forEach((x,i)=>x.animate([{backgroundColor:'var(--line)'},{backgroundColor:getComputedStyle(x).backgroundColor}],{duration:180,delay:i/on.length*350,fill:'backwards',easing:'ease-out'}));
+  else if(used>was.used){
+    // Spending too small to light a new dot pulses the last one.
+    const fresh=on.slice(Math.min(was.on,on.length-1));
+    fresh.forEach((x,i)=>x.animate([{backgroundColor:'var(--line)',transform:'none'},{backgroundColor:getComputedStyle(x).backgroundColor,transform:'scale(1.6)',offset:.4},{backgroundColor:getComputedStyle(x).backgroundColor,transform:'none'}],{duration:600,delay:150+i*Math.min(40,400/fresh.length),fill:'backwards',easing:'ease-out'}));
+  }
+}
 const live_=()=>month===today().slice(0,7);
 function render(){
   const both=view==='both',stats=view==='stats';
@@ -320,7 +350,7 @@ function render(){
   const lead=(both?'Together: ':'')+(!b.total?(month===cur?'spent this month':'total spent'):over?'over budget by':month<cur?'left unspent':'left to spend');
   $('lead').textContent=lead[0].toUpperCase()+lead.slice(1);
   const main=b.total?Math.abs(left):spent;$('big').innerHTML=figure(main);$('big').style.setProperty('--n',Math.max(6,inr(main).length));
-  $('bar').innerHTML=b.total?dots(100,used/b.total,over,`${pct(used,b.total)}% of the budget used`):'';
+  drawBar(b.total?dots(100,used/b.total,over,`${pct(used,b.total)}% of the budget used`):'',[me,both,month,b.total].join(),used);
   $('key').textContent=b.total?(over?`${pct(used,b.total)}% of your ${inr(b.total)} budget used.`:`${pct(used,b.total)}% of ${inr(b.total)} used.`.replace(/^u/,'U')):both?'The combined budget appears once you have both set one.':'Set a budget to see it as 100 dots that fill up as you spend.';
   if(aside)$('key').textContent+=` ${inr(aside)} is set aside to pay ${partner()?.name||'them'}.`;
   const bb=$('budget');bb.hidden=both;bb.textContent=b.total?'Edit budget':'Set monthly budget';bb.classList.toggle('cta',!b.total);
@@ -531,11 +561,11 @@ async function load(){
   }
 }
 function gate(msg,form,out){
-  $('app').hidden=true;$('gate').hidden=false;$('gmsg').textContent=msg;$('lf').hidden=!form;$('gout').hidden=!out;
+  $('app').hidden=true;$('gate').hidden=false;$('gmsg').textContent=msg;$('gate').classList.toggle('loading',msg==='Loading');$('lf').hidden=!form;$('gout').hidden=!out;
 }
 function session(s){
   token=s?.token||'';me=s?.me||null;loads++;members=[];rows=[];budgets=[];totals={};view='me';myPhoto='';undoRow=null;lastUndo=null;$('toast').hidden=true;chosen='';
-  base=null;problem=null;stale='';fails=0;clearTimeout(retry);note('');showAll=false;$('q').value='';$('le').textContent='';$('pw').type='password';$('eye').textContent='Show';$('eye').setAttribute('aria-pressed',false);
+  base=null;barWas={};problem=null;stale='';fails=0;clearTimeout(retry);note('');showAll=false;$('q').value='';$('le').textContent='';$('pw').type='password';$('eye').textContent='Show';$('eye').setAttribute('aria-pressed',false);
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
   if(!me)return gate('Log in to see your money.',true);
   month=today().slice(0,7);
