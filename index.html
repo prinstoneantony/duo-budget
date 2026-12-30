@@ -525,7 +525,7 @@ async function unlock(user,password){
   const bytes=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
   const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(u.salt),iterations:v.iterations},base,{name:'AES-GCM',length:256},false,['decrypt']);
-  try{return {name:u.name,key:new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(u.iv)},k,bytes(u.data)))}}catch{return null}
+  try{return {name:u.name,slot:u.slot,key:new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(u.iv)},k,bytes(u.data)))}}catch{return null}
 }
 $('lf').onsubmit=async e=>{
   e.preventDefault();if($('ls').disabled)return;
@@ -535,8 +535,9 @@ $('lf').onsubmit=async e=>{
   try{
     const who=await unlock(user,password);
     if(!who){$('le').textContent=who===null?'That username and password do not match.':'Logins are not set up yet.';$('ls').disabled=false;return}
-    const {key,name}=who;
-    const found=(await Promise.all(SLOTS.map(id=>readFile(id,'data.json',key).then(f=>({id,f}),x=>{if(x.status===404)return null;throw x})))).filter(Boolean);
+    const {key,name,slot}=who;
+    // The login says whose budget it is; without that, the key has to.
+    const found=slot?[{id:slot,f:await readFile(slot,'data.json',key)}]:(await Promise.all(SLOTS.map(id=>readFile(id,'data.json',key).then(f=>({id,f}),x=>{if(x.status===404)return null;throw x})))).filter(Boolean);
     if(found.length!==1)$('le').textContent=found.length?"This key opens both people's expenses. Make one limited to your own space and the shared one.":"That key can't open your data. It needs to be set up again.";
     else{
       const {id,f}=found[0];
