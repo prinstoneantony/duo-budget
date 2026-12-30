@@ -52,7 +52,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .dash .card,#fc,.stats>div,.facts>div{container-type:inline-size}
 .dash .mute{font-size:13px;line-height:1.35}
 .stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
-@media(max-width:350px){#dock{gap:2px;padding:5px;width:calc(100% - 20px)}#tabs button{font-size:13px;padding:0 6px;min-width:44px}#add{font-size:15px;padding:0 10px}#add svg{display:none}.week{gap:2px!important}.week>div{font-size:10px!important}}
+@media(max-width:350px){#tabs button{font-size:14px;padding:0 6px;min-width:44px}.week{gap:2px!important}.week>div{font-size:10px!important}}
 .stats .val,.facts .val{line-height:31px}
 /* insights */
 .facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 14px}.facts p{font-size:13px;line-height:1.35}
@@ -113,13 +113,12 @@ div.e{cursor:default}
 .iou{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px;line-height:1.35;border-bottom:1px solid var(--line)}.iou:first-child{padding-top:0}.iou:last-child{border:0;padding-bottom:0}.iou .mute{display:block}
 .iou button{flex:none;font-size:13px}
 /* bottom bar */
-#dock{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100% - 32px));display:flex;gap:6px;padding:6px;border-radius:34px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.18)}
-#tabs{display:contents}
-#dock button{min-height:52px;border-radius:26px}
-#tabs button{flex:1 1 auto;background:none;color:var(--mute);order:1;padding:0 8px;font-size:14px}
-#tabs button[data-v=both]{order:3}
+#dock{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100% - 32px));display:flex;align-items:center;gap:10px;pointer-events:none}
+#dock>*{pointer-events:auto;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+#tabs{flex:1;display:flex;gap:4px;padding:5px;border-radius:32px;background:var(--card);border:1px solid var(--line)}
+#tabs button{flex:1 1 auto;min-height:52px;border-radius:26px;background:none;color:var(--mute);padding:0 10px;font-size:15px}
 #tabs button[aria-pressed=true]{background:var(--fill);color:var(--ink)}
-#add{order:2;flex:1 1 auto;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--ink);color:var(--card);font-size:17px}
+#add{flex:none;width:64px;height:64px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--card)}#add svg{width:26px;height:26px}
 #toast{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--card);border-radius:24px;padding:4px 8px 4px 18px;display:flex;align-items:center;gap:4px;min-height:52px;width:max-content;max-width:calc(100% - 32px);font-weight:700}
 #toast span{padding-right:10px}#toast button{background:none;color:inherit;text-decoration:underline;padding:0 12px}
 /* sheets and forms */
@@ -212,7 +211,7 @@ summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;
     <section class="card" id="fc" hidden><p class="mute">Month-end forecast</p><div class="val" id="fore">–</div><p class="mute" id="fore2"></p></section>
   </div>
 </main>
-<nav id="dock" aria-label="Main"><div id="tabs"></div><button id="add" aria-label="Add expense"><svg viewBox="0 0 24 24" aria-hidden="true" ><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button></nav>
+<nav id="dock" aria-label="Main"><div id="tabs"></div><button id="add" aria-label="Add expense"><svg viewBox="0 0 24 24" aria-hidden="true" ><path d="M12 5v14M5 12h14"/></svg></button></nav>
 <div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
 
 <dialog id="xd" aria-labelledby="xt"><form id="xf" novalidate>
@@ -410,7 +409,7 @@ function list(){
     const tag=r.from?'div':'button',info=r.from?`Split by ${esc(nameOf(r.from))}`:!r.split?'':r.split.received?`Paid ${inr(r.full)}, ${inr(r.split.share)} received from ${who}`:`${inr(r.split.share)} to come from ${who}`;
     h+=`<${tag} class="e" data-id="${esc(r.id)}"><span class="lead">${icon(r.cat)}<span class="info">${esc(r.note||c)}${r.note?`<span>${esc(c)}</span>`:''}${info?`<span>${info}</span>`:''}${unsynced.has(r.id)?'<span class="wait">Waiting to sync</span>':''}</span></span><strong>${inr(r.amount)}</strong></${tag}>`;
   }
-  $('list').innerHTML=h||`<p class="empty">${q?'Nothing this month matches that search.':'No expenses in '+esc(title(month))+' yet. Tap Add to log one.'}</p>`;
+  $('list').innerHTML=h||`<p class="empty">${q?'Nothing this month matches that search.':'No expenses in '+esc(title(month))+' yet. Tap + to log one.'}</p>`;
 }
 function note(t){$('note').textContent=t;$('note').hidden=!t}
 function toast(t,undo){$('toast').firstElementChild.textContent=t;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,undo?8000:3000)}
