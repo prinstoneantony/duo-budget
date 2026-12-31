@@ -154,7 +154,15 @@ input:not([type=radio]):not([type=checkbox]):not([type=file]):not(#q){display:bl
 .chips input+span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;padding:4px 2px;border-radius:16px;background:var(--fill);cursor:pointer;font-size:11.5px;line-height:1.15;text-align:center;overflow-wrap:normal}
 .chips input:checked+span{background:var(--ink);color:var(--card)}.chips input:focus-visible+span{outline:2px solid var(--mute);outline-offset:2px}
 .chips .ic{width:auto;height:auto;background:none}.chips .ic svg{width:18px;height:18px}
-.chips input:checked+span .ic svg{fill:currentColor}
+.chips input:checked+span .ic svg{fill:currentColor}.chips .full{display:none}
+/* On the add page, categories are a list whose rows share the height of the screen. */
+.quick[data-page=cat] #catset{flex:1;display:flex;flex-direction:column;padding-block:0 calc(8px + env(safe-area-inset-bottom,0px))}.quick[data-page=cat] .chips.grid{flex:1;grid-template-columns:minmax(0,1fr);grid-auto-rows:clamp(48px,calc((100dvh - 90px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/11),66px);gap:0;margin:0}
+.quick[data-page=cat] .chips label{border-bottom:1px solid var(--line)}.quick[data-page=cat] .chips label:last-child{border:0}
+.quick[data-page=cat] .chips input+span{flex-direction:row;justify-content:flex-start;gap:14px;padding:0 6px;border-radius:14px;background:none;color:var(--ink);font-size:17px;font-weight:700;text-align:left}
+.quick[data-page=cat] .chips input+span:active{background:var(--fill)}
+.quick[data-page=cat] .chips .short{display:none}.quick[data-page=cat] .chips .full{display:block;flex:1}
+.quick[data-page=cat] .chips .ic{flex:none;display:grid;place-items:center;width:38px;height:38px;margin-right:12px;border-radius:12px;background:var(--fill);background:color-mix(in srgb,var(--c) 13%,transparent)}.quick[data-page=cat] .chips .ic svg,.quick[data-page=cat] .chips input:checked+span .ic svg{width:22px;height:22px;fill:var(--c)}
+.quick[data-page=cat] .chips input:checked+span::after{content:'';flex:none;width:8px;height:15px;margin:0 8px 5px 0;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg)}
 .when{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.when button{padding:0 14px;font-size:14px}
 .when input[type=date]{-webkit-appearance:none;appearance:none;display:block;line-height:44px;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;line-height:44px}
 .when input{flex:1 1 140px;width:auto!important;margin-top:0!important;height:44px!important;padding:0 12px!important}
@@ -850,6 +858,8 @@ function turn(to){
   if(quick)$('qwith').innerHTML=title?esc(title):$('qwith').disabled&&!editingShared?(editing?'Edit expense':'Add an expense'):`With you and ${face(other())} ${esc(partner().name)}${editingShared?'':'<span class="sr">, tap to make it personal</span>'}`;
   $('qsave').setAttribute('aria-label',title?'Done':'Save');$('xc').setAttribute('aria-label',title?'Back':'Close');
   splitUI();picked();$('xd').scrollTop=0;
+  // The keyboard goes away so the whole screen is for choosing.
+  if(quick&&(to==='cat'||to==='date')){document.activeElement?.blur?.();if(to==='cat')document.querySelector('[name=cat]:checked')?.closest('label').scrollIntoView({block:'nearest'})}
 }
 // Back to the main page with the cursor where typing is most likely to go on.
 const back=()=>{turn('main');$($('memo').value||$('amt').value?'amt':'memo').focus()};
@@ -940,7 +950,7 @@ function sums(){
   $('sum').textContent=!s?'':!t?`Limits add up to ${inr(s)}.`:s>t?`Limits add up to ${inr(s)}, which is ${inr(add([s,-t]))} more than the total.`:`Limits add up to ${inr(s)}, leaving ${inr(add([t,-s]))} unassigned.`;
 }
 
-$('chips').innerHTML=CATS.map(([k,n])=>`<label><input type="radio" name="cat" id="cat-${k}" value="${k}"><span>${icon(k)}${esc(SHORT[k])}</span></label>`).join('');
+$('chips').innerHTML=CATS.map(([k,n])=>`<label><input type="radio" name="cat" id="cat-${k}" value="${k}"><span>${icon(k)}<span class="short">${esc(SHORT[k])}</span><span class="full">${esc(n)}</span></span></label>`).join('');
 $('limits').innerHTML=CATS.map(([k,n])=>`<label>${esc(n)}<input id="lim-${k}" inputmode="decimal" autocomplete="off" placeholder="No limit"></label>`).join('');
 const SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>';
 const MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/></svg>';
