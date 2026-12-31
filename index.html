@@ -15,8 +15,11 @@
 <link rel="icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f2f2f2,#000);--card:light-dark(#fff,#161618);--ink:light-dark(#0b0b0b,#f5f5f5);--mute:light-dark(#5c5c60,#a2a2a8);--line:light-dark(#e4e4e6,#2c2c30);--fill:light-dark(#efeff1,#27272a);--bad:light-dark(#d0141d,#ff5a5f);--dot:Doto,ui-monospace,monospace}
-:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:#f2f2f2;--card:#fff;--ink:#0b0b0b;--mute:#5c5c60;--line:#e4e4e6;--fill:#efeff1;--bad:#d0141d;--dot:Doto,ui-monospace,monospace}
+/* Plain variables, not light-dark(), so older iPhones (iOS 16) get their colours too. */
+:root{--c-food:#b7791f;--c-groceries:#3f8f5b;--c-rent:#4a6fc4;--c-bills:#7d62c4;--c-travel:#1f8797;--c-shopping:#bb558a;--c-health:#23897a;--c-fun:#a2672f;--c-emi:#5f6f8a;--c-vice:#8c4a63;--c-other:#77777d;--bg:#f2f2f2;--card:#fff;--ink:#0b0b0b;--mute:#5c5c60;--line:#e4e4e6;--fill:#efeff1;--bad:#d0141d;--good:#1f7a43;--owe:#b0440c}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark;--c-food:#f0b75a;--c-groceries:#7fd09a;--c-rent:#93b0f5;--c-bills:#b9a3f0;--c-travel:#6fd0de;--c-shopping:#f09cc6;--c-health:#6fd6c4;--c-fun:#e3a873;--c-emi:#a9b8d2;--c-vice:#d99ab2;--c-other:#b4b4ba;--bg:#000;--card:#161618;--ink:#f5f5f5;--mute:#a2a2a8;--line:#2c2c30;--fill:#27272a;--bad:#ff5a5f;--good:#7fd09a;--owe:#f4a275}
+@media(prefers-color-scheme:dark){:root:not([data-mode]){--c-food:#f0b75a;--c-groceries:#7fd09a;--c-rent:#93b0f5;--c-bills:#b9a3f0;--c-travel:#6fd0de;--c-shopping:#f09cc6;--c-health:#6fd6c4;--c-fun:#e3a873;--c-emi:#a9b8d2;--c-vice:#d99ab2;--c-other:#b4b4ba;--bg:#000;--card:#161618;--ink:#f5f5f5;--mute:#a2a2a8;--line:#2c2c30;--fill:#27272a;--bad:#ff5a5f;--good:#7fd09a;--owe:#f4a275}}
 *{box-sizing:border-box;min-width:0}
 html:has(dialog[open]){overflow:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 'Space Grotesk',system-ui,sans-serif;overflow-x:clip;padding-top:env(safe-area-inset-top,0px);font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
@@ -91,9 +94,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-block:8px 
 .lbl{display:flex;align-items:center;gap:10px}
 .row>div:first-child>strong:last-child,.e>strong{font:700 16px/1.3 'Space Grotesk',system-ui,sans-serif;white-space:nowrap}
 .tint .dots .on{background:var(--c)}.tint .dots.over .on{background:var(--bad)}
-.ic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:color-mix(in srgb,var(--c) 13%,transparent)}
+.ic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--fill);background:color-mix(in srgb,var(--c) 13%,transparent)}
 .ic svg{width:20px;height:20px;fill:var(--c);stroke:none}
-.c-food{--c:light-dark(#b7791f,#f0b75a)}.c-groceries{--c:light-dark(#3f8f5b,#7fd09a)}.c-rent{--c:light-dark(#4a6fc4,#93b0f5)}.c-bills{--c:light-dark(#7d62c4,#b9a3f0)}.c-travel{--c:light-dark(#1f8797,#6fd0de)}.c-shopping{--c:light-dark(#bb558a,#f09cc6)}.c-health{--c:light-dark(#23897a,#6fd6c4)}.c-fun{--c:light-dark(#a2672f,#e3a873)}.c-emi{--c:light-dark(#5f6f8a,#a9b8d2)}.c-vice{--c:light-dark(#8c4a63,#d99ab2)}.c-other{--c:light-dark(#77777d,#b4b4ba)}
+.c-food{--c:var(--c-food)}.c-groceries{--c:var(--c-groceries)}.c-rent{--c:var(--c-rent)}.c-bills{--c:var(--c-bills)}.c-travel{--c:var(--c-travel)}.c-shopping{--c:var(--c-shopping)}.c-health{--c:var(--c-health)}.c-fun{--c:var(--c-fun)}.c-emi{--c:var(--c-emi)}.c-vice{--c:var(--c-vice)}.c-other{--c:var(--c-other)}
 #split .av{width:32px;height:32px;font-size:15px;background:var(--fill)}
 .m{display:grid;grid-template-columns:40px minmax(0,1fr) 64px;gap:10px;align-items:center;width:100%;background:none;padding:0;text-align:left;border-radius:0;font-size:14px}
 .m span:last-child{text-align:right}.m .on{opacity:.45}.m .over .on{opacity:.8}.m[aria-current] .on{opacity:1}
@@ -158,11 +161,29 @@ input:not([type=radio]):not([type=checkbox]):not([type=file]):not(#q){display:bl
 input[type=checkbox]{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin:0;flex:none;border:2px solid var(--mute);border-radius:7px;display:grid;place-items:center;background:none}
 input[type=checkbox]:checked{background:var(--ink);border-color:var(--ink)}input[type=checkbox]:checked::after{content:'';width:6px;height:11px;margin-top:-3px;border:solid var(--card);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 ::placeholder{color:var(--mute);opacity:1}#amt::placeholder,#total::placeholder{opacity:.45}
-.tick{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}#spbox{display:grid;gap:6px}.extras{display:grid;gap:2px}.mini{font-weight:700;font-size:14px;margin-top:4px}#spmore{display:grid;gap:6px}
+.tick{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}#spbox{display:grid;gap:6px}.extras{display:grid;gap:2px}.mini{font-weight:700;font-size:14px;margin-top:4px}/* The short screen for a shared expense: one thing at a time, each choice on its own page. */
+:root{--good:#1f7a43;--owe:#b0440c}
+#xd.quick{height:min(640px,calc(var(--vvh,100dvh) - 8px))}.quick #xf{height:100%;grid-template-rows:auto;display:flex;flex-direction:column;gap:6px}
+.quick #xc{order:-1}.quick .dhead{padding-block:8px 4px}#qwith{flex:0 1 auto;display:flex;align-items:center;gap:8px;background:none;font-size:15px;padding:0 6px}#qwith .av{width:28px;height:28px;font-size:14px;background:var(--fill)}
+#qsave{color:var(--mute);background:var(--fill)}#qsave.ready{background:var(--ink);color:var(--card)}
+.quick #catset,.quick #againbox,.quick #whenbox,.quick .extras,.quick #memobox,.quick .acts{display:none}
+.quick[data-page=cat] #catset,.quick[data-page=date] #whenbox{display:block;padding-block:12px}.quick[data-page=cat] #quick,.quick[data-page=date] #quick,.quick:not([data-page=main]) #qbar{display:none}
+#quick{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;gap:8px;width:100%;max-width:340px;margin-inline:auto}
+.qrow{display:flex;align-items:center;gap:12px}.qrow>span:last-child{flex:1}#qcat,.qbox{flex:none;display:grid;place-items:center;width:72px;height:48px;padding:0;border-radius:14px;background:var(--fill);font-weight:700;font-size:20px}#qcat{align-content:center;gap:1px}#qcat .ic{background:none;width:24px;height:22px}#qcat>span:last-child{font-size:11px;line-height:1.2;white-space:nowrap}
+.quick #memo,.quick #xf #amt,#xf .qrow #amt{margin:0!important;height:48px!important;border-radius:0!important;background:none!important;padding:0 2px!important;border-bottom:2px solid var(--line)!important;outline:none}.quick #memo{font-size:18px!important;font-weight:700!important}#xf .qrow #amt{font-size:28px!important}.qrow input:focus{border-color:var(--ink)!important}.qrow .amt span{display:none}
+#qhow{display:none;margin:0;font-size:16px;text-align:center;padding-block:6px}.quick[data-page=split] #qhow{display:block}.quick[data-page=split] .qrow,.quick[data-page=split] #spsay{display:none}.quick[data-page=split] #quick{justify-content:flex-start;max-width:none}
+.quick[data-page=main] #spsay{width:auto;max-width:100%;margin-inline:auto;min-height:44px}.quick[data-page=main] #spnote{text-align:center}
+#qbar{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-block:4px calc(4px + env(safe-area-inset-bottom,0px))}.kb #qbar{padding-bottom:4px}#qbar button{background:none;padding:0 6px;display:flex;align-items:center;gap:8px;font-size:14px}#qrep{display:flex;gap:8px}
+#quick #xe:empty{display:none}#quick #xe{text-align:center;font-size:14px;font-weight:700}#quick #rpnote{text-align:center}.kb #quick #rpnote{display:none}
+.duo{display:flex;flex:none}.duo .av{width:30px;height:30px;font-size:14px;background:var(--fill);color:var(--ink);border:2px solid var(--card)}.duo>:last-child{margin-left:-6px}.duo .paid{position:relative;box-shadow:0 0 0 2px var(--good)}.duo.owe .paid{box-shadow:0 0 0 2px var(--owe)}.quick[data-page=split] #rpnote{display:none}.quick[data-page=cat] #qsave{visibility:hidden}
+.tight .quick .dhead{padding-block:4px 0}.tight .quick #xf{gap:3px}.tight #quick{gap:4px}.tight #qcat,.tight .qbox{height:44px}.tight .quick #memo,.tight #xf .qrow #amt{height:44px!important}.tight #qbar{padding-block:1px!important}.tight .quick .chips{margin-top:0!important}
+.quick.solo[data-page=main] #againbox{display:block;order:1}.quick #qbar{order:2}.kb .quick #againbox legend{display:none}.quick:not([data-page=main]) #xdel{display:none}.quick #xdel{display:block;margin:10px auto 0;background:none;min-height:44px}.quick #qwith:disabled{opacity:1;color:var(--ink)}
+#spmore{display:grid;gap:6px}
 #spsay{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;border-radius:16px;text-align:left;font-size:15px;line-height:1.3}
 #spsay::after{content:'';flex:none;width:8px;height:8px;margin:-4px 4px 0 0;border:solid var(--mute);border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}#spsay[aria-expanded=true]::after{transform:rotate(-135deg);margin-top:4px}
-#spopts{display:grid;gap:6px}#spopts button{display:block;width:100%;min-height:52px;padding:7px 16px;border-radius:16px;text-align:left;font-size:15px;line-height:1.3;background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
-#spopts button span{display:block;font-size:13px;font-weight:500;color:var(--mute)}#spopts [aria-pressed=true]{background:var(--ink);color:var(--card);box-shadow:none}#spopts [aria-pressed=true] span{color:inherit;opacity:.8}
+#spopts{display:grid}#spopts button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:7px 2px;border-radius:0;border-bottom:1px solid var(--line);text-align:left;font-size:15px;line-height:1.3;background:none}#spopts button:active{transform:none;background:var(--fill)}
+#spopts .t{flex:1}#spopts .t span{display:block;font-size:14px;font-weight:700}#spopts [data-o=more] .t span{color:var(--mute);font-weight:500}#spopts .good{color:var(--good)}#spopts .owe{color:var(--owe)}
+#spopts [aria-pressed=true]::after{content:'';flex:none;width:7px;height:13px;margin:-4px 8px 0 0;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 #owebox{grid-column:1/-1}#owe{font-size:16px}#swho button{padding:0 4px;font-size:14px}#xd{scroll-padding:74px 0 98px}#spnote{min-height:21px}
 #shared .e:last-child{border:0}#sharemore{width:100%;margin-top:12px}#shared .e>.amtcol{flex:none;text-align:right;font-size:12px;font-weight:500;color:var(--mute);line-height:1.3}#shared .e>.amtcol strong{display:block;font-size:16px;color:var(--ink);white-space:nowrap}.ticks{display:flex;flex-wrap:wrap;gap:0 16px}
 #rday{-webkit-appearance:none;appearance:none;display:block;width:100%;height:48px;margin-top:6px;border:0;border-radius:16px;background:var(--fill);color:inherit;padding:0 16px;font:inherit;font-weight:500;font-size:16px}.pick{display:block;position:relative}.pick::after{content:'';position:absolute;right:20px;top:18px;width:8px;height:8px;border:solid var(--mute);border-width:0 2.2px 2.2px 0;transform:rotate(45deg);pointer-events:none}#replist .e:last-child{border:0}#replist .e{min-height:56px}
@@ -241,8 +262,15 @@ summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;
 <div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
 
 <dialog id="xd" aria-labelledby="xt"><form id="xf" novalidate>
-  <div class="dhead"><h2 id="xt" class="sr" tabindex="-1" autofocus>Add expense</h2><div class="amt"><span aria-hidden="true">₹</span><input id="amt" aria-label="Amount in rupees" inputmode="decimal" autocomplete="off" placeholder="0"></div><button type="button" id="xc" class="round" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" ><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <fieldset><legend class="sr">Category</legend><div class="chips grid" id="chips"></div></fieldset>
+  <div class="dhead"><h2 id="xt" class="sr" tabindex="-1" autofocus>Add expense</h2><div class="amt"><span aria-hidden="true">₹</span><input id="amt" aria-label="Amount in rupees" inputmode="decimal" autocomplete="off" placeholder="0"></div><button type="button" id="qwith" hidden></button><button type="submit" id="qsave" class="round" aria-label="Save" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button type="button" id="xc" class="round" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" ><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="quick" hidden>
+    <div class="qrow"><button type="button" id="qcat"></button><span id="qmemo"></span></div>
+    <div class="qrow"><span class="qbox" aria-hidden="true">₹</span><span id="qamt"></span></div>
+    <h3 id="qhow">How was this expense split?</h3>
+    <div id="qsplit"></div>
+  </div>
+  <div id="qbar" hidden><button type="button" id="qdate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span></span></button><span id="qrep"></span></div>
+  <fieldset id="catset"><legend class="sr">Category</legend><div class="chips grid" id="chips"></div></fieldset>
   <fieldset id="againbox" hidden><legend>Log again</legend><div class="chips" id="again"></div></fieldset>
   <div id="daybox2" hidden><label>Day of the month<span class="pick"><select id="rday"></select></span></label><p class="mute" style="margin-top:6px">Changes apply from the next one on. Past months stay as they are.</p></div>
   <div id="whenbox"><label for="date">Date</label><div class="when"><button type="button" id="d0">Today</button><button type="button" id="d1">Yesterday</button><input id="date" type="date" min="2020-01-01" max="2099-12-31"></div></div>
@@ -257,7 +285,7 @@ summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;
       <label id="sharerow"><span id="shlabel">Their share (₹)</span><input id="share" inputmode="decimal" autocomplete="off"></label></div>
       <p class="mute" id="spnote" aria-live="polite"></p></div>
   </div>
-  <label>Note (optional)<input id="memo" maxlength="120" autocomplete="off" placeholder="What was it for?"></label>
+  <label id="memobox">Note (optional)<input id="memo" maxlength="120" autocomplete="off" placeholder="What was it for?"></label>
   <div class="acts"><p class="bad" id="xe" role="alert"></p><button type="button" id="xdel" class="bad">Delete</button><button type="submit" id="xs">Save</button></div>
 </form></dialog>
 
@@ -713,7 +741,7 @@ function openX(r,rep){
   for(const x of everything().map(y=>({...y,amount:y.full})).sort(newest)){const k=JSON.stringify([x.cat,x.note.toLowerCase(),x.amount]);if(seen.has(k))seen.get(k).n++;else seen.set(k,{...x,n:1})}
   const top=[...seen.values()].filter(x=>x.note||x.n>1).sort((a,z)=>z.n-a.n).slice(0,4);
   $('againbox').hidden=!!r||!!rep||!top.length;
-  $('again').replaceChildren(...top.map(x=>{const b=document.createElement('button');b.type='button';b.textContent=(x.note||NAME[x.cat]||'Other')+' '+inr(x.amount);b.onclick=()=>{$('amt').value=x.amount;setTimeout(splitUI);$('memo').value=x.note;($('cat-'+x.cat)||$('cat-other')).checked=true};return b}));
+  $('again').replaceChildren(...top.map(x=>{const b=document.createElement('button');b.type='button';b.textContent=(x.note||NAME[x.cat]||'Other')+' '+inr(x.amount);b.onclick=()=>{$('amt').value=x.amount;setTimeout(splitUI);$('memo').value=x.note;($('cat-'+x.cat)||$('cat-other')).checked=true;guessing=false;setTimeout(picked)};return b}));
   const mate=partner(),was=x||(rep?.share?{paid:rep.paid||me,amount:rep.amount,owe:rep.share,how:rep.how||'exact',pct1:rep.pct1}:null);
   // A shared expense stays shared; it can be deleted instead.
   $('splitset').hidden=!mate||!!x;$('splabel').textContent=`Split with ${mate?.name||''}`;
@@ -721,7 +749,7 @@ function openX(r,rep){
   payer=was?.paid||me;how=was?.how||'equal';choosing=false;
   $('payer').lastElementChild.textContent=mate?.name||'';
   $('share').value=!was?'':how==='percent'?pctFor(was.pct1):partOf(other(),was);
-  splitUI();picked();$('xd').showModal();if(!r&&!rep)$('amt').focus();
+  guessing=!r&&!rep;usual=document.querySelector('[name=cat]:checked').value;shape();$('xd').showModal();if(!r&&!rep)$(quick?'memo':'amt').focus();
 }
 // The monthly expense this entry came from, if it is still running.
 const linked=()=>editing?repeats.find(x=>x.id===everything().concat(shared).find(r=>r.id===editing)?.rep):undefined;
@@ -731,7 +759,7 @@ function repUI(){
   if(was)$('rpnote').textContent=on?'Changes here are for this month only. For future months, tap your picture, then Monthly expenses.':'It will stop repeating. Entries already added stay.';
   else if(on&&ok){const day=Number(d.slice(8));$('rpnote').textContent=`Added by itself on the ${nth(day)} of every month${day>28?', or the last day of shorter ones':''}. Next: ${dayMonth(nextOf({last:lastFor(d),day}))}.`}
 }
-let payer='',how='equal',editingShared=null,choosing=false;
+let payer='',how='equal',editingShared=null,choosing=false,quick=false,page='';
 // Percentages are stored for the first person, so both phones read them the same way.
 const pctFor=p=>p==null?50:add([other()==='p1'?p:100-p]);
 // What the one who didn't pay owes the one who did. An odd paisa in an equal split stays with the payer.
@@ -745,19 +773,20 @@ function owed(){
   return {a,owe:payer===me?part:add([a,-part]),...(how==='percent'&&{pct1:other()==='p1'?v:add([100,-v])})};
 }
 function splitUI(){
+  $('qsave').classList.toggle('ready',money($('amt').value)>0);
   const on=$('sp').checked&&!!partner();$('spbox').hidden=!on;if(!on)return;
   for(const b of $('payer').children)b.setAttribute('aria-pressed',(b.dataset.p==='me')===(payer===me));
   for(const b of $('how').children)b.setAttribute('aria-pressed',b.dataset.h===how);
   const n=partner().name,mine=payer===me,own=how==='exact'||how==='percent';
-  $('spsay').textContent=how==='full'?(mine?'You are owed the full amount':`${n} is owed the full amount`):`Paid by ${mine?'you':n} and split ${{equal:'equally',exact:'by amount',percent:'by percent'}[how]}`;
-  $('spsay').setAttribute('aria-expanded',choosing);$('spopts').hidden=!choosing;$('spmore').hidden=choosing||!own;
+  $('spsay').textContent=how==='full'?(mine?`${n} owes you the full total`:`You owe ${n} the full total`):`Paid by ${mine?'you':n} and split ${{equal:'equally',exact:'by amount',percent:'by percent'}[how]}`;
+  $('spsay').setAttribute('aria-expanded',choosing);$('spopts').hidden=!choosing;$('spmore').hidden=!own||(quick?page!=='split':choosing);
   // The four usual cases, each with what it comes to.
   const all=money($('amt').value),half=Math.floor(Math.round(all*100)/2)/100,sum=(v,word)=>all>0?inr(v):word;
   $('spopts').innerHTML=[['me','equal','You paid, split equally',`${n} owes you ${sum(half,'half')}`],['me','full','You are owed the full amount',`${n} owes you ${sum(all,'all of it')}`],['them','equal',`${n} paid, split equally`,`You owe ${n} ${sum(half,'half')}`],['them','full',`${n} is owed the full amount`,`You owe ${n} ${sum(all,'all of it')}`]]
-    .map(([p,h,t,d])=>`<button type="button" data-o="${p}-${h}" aria-pressed="${h===how&&(p==='me')===mine}">${esc(t)}<span>${esc(d)}</span></button>`).join('')+`<button type="button" data-o="more" aria-pressed="${own}">More options<span>Exact amounts or percentages</span></button>`;
+    .map(([p,h,t,d])=>{const c=p==='me'?'good':'owe',f=(id,paid)=>face(id).replace('class="av"',`class="av${paid?' paid':''}"`);return `<button type="button" data-o="${p}-${h}" aria-pressed="${h===how&&(p==='me')===mine}"><span class="duo ${c}" aria-hidden="true">${f(me,p==='me')}${f(other(),p!=='me')}</span><span class="t">${esc(t)}<span class="${c}">${esc(d)}</span></span></button>`}).join('')+`<button type="button" data-o="more" aria-pressed="${own}"><span class="t">More options<span>Exact amounts or percentages</span></span></button>`;
   $('shlabel').textContent=`${partner().name}'s share (${how==='percent'?'%':'₹'})`;
   const {a,owe}=owed();
-  $('spnote').hidden=choosing;$('spnote').textContent=!(owe>0)?(how==='full'?`${payer===me?partner().name+' owes':'You owe'} the whole amount.`:''):`Your share is ${inr(partOf(me,{paid:payer,amount:a,owe}))}. ${payer===me?`${partner().name} owes you`:`You owe ${partner().name}`} ${inr(owe)}.`;
+  $('spnote').hidden=quick?page==='split'&&!own:choosing;$('spnote').textContent=!(owe>0)?(how==='full'?`${payer===me?partner().name+' owes':'You owe'} the whole amount.`:''):`Your share is ${inr(partOf(me,{paid:payer,amount:a,owe}))}. ${payer===me?`${partner().name} owes you`:`You owe ${partner().name}`} ${inr(owe)}.`;
 }
 $('payer').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;payer=b.dataset.p==='me'?me:other();splitUI()};
 // Start from the split shown so far.
@@ -768,16 +797,87 @@ function setHow(h){
   if(h==='percent')$('share').value=isNaN(part)?50:Math.round(part/a*100);
 }
 const own=()=>how==='exact'||how==='percent';
-const reveal=()=>{$(choosing?'spopts':'spnote').scrollIntoView({block:'nearest'});if(!choosing&&own())$('sharerow').scrollIntoView({block:'nearest'})};
-$('how').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;setHow(b.dataset.h);choosing=false;splitUI();$('share').select();reveal()};
+const reveal=()=>{$(choosing?'spopts':'spnote').scrollIntoView({block:'nearest'});if(own())$('sharerow').scrollIntoView({block:'nearest'})};
+$('how').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;setHow(b.dataset.h);choosing=quick;splitUI();$('share').select();reveal()};
 // Closing the keyboard makes room for all the choices.
-$('spsay').onclick=()=>{$('spsay').focus({preventScroll:true});choosing=!choosing;splitUI();reveal()};
+$('spsay').onclick=()=>{if(quick)return turn('split');$('spsay').focus({preventScroll:true});choosing=!choosing;splitUI();reveal()};
 $('spopts').onclick=e=>{
   const b=e.target.closest('[data-o]');if(!b)return;
   if(b.dataset.o==='more'){if(!own())setHow('exact')}
   else{const [p,h]=b.dataset.o.split('-');payer=p==='me'?me:other();how=h}
+  if(quick){if(!own())return back();splitUI();$('share').select();return reveal()}
   choosing=false;splitUI();if(own())$('share').select();else $('spsay').focus({preventScroll:true});reveal();
 };
+// ---- the short screen. Same fields as the long form, moved into place, so nothing typed is lost.
+const PLACES=[[document.querySelector('.amt'),'qamt'],[$('memo'),'qmemo'],[$('spbox'),'qsplit'],[$('rpnote'),'qsplit'],[$('xe'),'qsplit'],[$('xdel'),'qsplit'],[$('rprow'),'qrep'],[$('splitset'),'qrep']].map(([el,to])=>{const mark=document.createComment('');el.before(mark);return {el,to,mark}});
+function shape(){
+  // Only the editor for a monthly expense keeps the long form.
+  const q=!editingRep,on=$('sp').checked&&!!partner();
+  if(q!==quick){
+    quick=q;$('xd').classList.toggle('quick',q);
+    for(const {el,to,mark} of PLACES)q?$(to).append(el):mark.after(el);
+    for(const i of ['quick','qbar','qwith','qsave'])$(i).hidden=!q;
+    $('memo').placeholder=q?'Enter a description':'What was it for?';
+    q?$('memo').setAttribute('aria-label','Description'):$('memo').removeAttribute('aria-label');$('memo').enterKeyHint=q?'next':'';
+  }
+  $('xd').classList.toggle('solo',q&&!on);$('qwith').disabled=!on||!!editingShared;
+  $('splabel').textContent=q?'Split':`Split with ${partner()?.name||''}`;$('rprow').lastElementChild.textContent=q?'Monthly':'Repeat monthly';
+  $('sp').setAttribute('aria-label',`Split with ${partner()?.name||''}`);$('rp').setAttribute('aria-label','Repeat monthly');
+  turn(q?'main':'');
+}
+function turn(to){
+  page=to;$('xd').dataset.page=to;if(quick)choosing=to==='split';
+  const title={cat:'Category',date:'Date',split:'Expense details'}[to];
+  if(quick)$('qwith').innerHTML=title?esc(title):$('qwith').disabled&&!editingShared?(editing?'Edit expense':'Add an expense'):`With you and ${face(other())} ${esc(partner().name)}${editingShared?'':'<span class="sr">, tap to make it personal</span>'}`;
+  $('qsave').setAttribute('aria-label',title?'Done':'Save');$('xc').setAttribute('aria-label',title?'Back':'Close');
+  splitUI();picked();$('xd').scrollTop=0;
+}
+// Back to the main page with the cursor where typing is most likely to go on.
+const back=()=>{turn('main');$($('memo').value||$('amt').value?'amt':'memo').focus()};
+$('qwith').onclick=()=>{if(page!=='main')return;$('sp').checked=false;shape();$('amt').focus()};
+$('qcat').onclick=()=>{$('qcat').blur();turn('cat')};$('qdate').onclick=()=>turn('date');
+$('chips').addEventListener('click',e=>{if(quick&&e.target.matches('input')){guessing=false;if(page==='cat')back();else picked()}});
+// The category follows the words typed, until one is picked by hand: English, Hinglish, Hindi, brands and slang.
+const WORDS={
+food:'food,dinner,lunch,breakfast,brunch,snack,snacks,tea,chai,coffee,cafe,restaurant,hotel food,swiggy,zomato,ubereats,uber eats,pizza,burger,biryani,dosa,idli,vada,samosa,momos,shawarma,sandwich,noodles,pasta,ice cream,icecream,cake,bakery,dessert,sweets,juice,shake,dominos,kfc,mcdonalds,starbucks,subway,canteen,mess,tiffin,dining,eating out,takeaway,parotta,paratha,thali,meals,khana,khaana,nashta,naashta,chaat,golgappa,golgappe,panipuri,pani puri,puchka,bhel,bhelpuri,sev puri,vada pav,vadapav,wada pav,pav bhaji,misal pav,dabeli,chole bhature,chhole,kachori,pakora,pakoda,bhajiya,jalebi,gulab jamun,rasgulla,rasmalai,ladoo,laddu,barfi,halwa,mithai,lassi,chaas,nimbu pani,nariyal pani,coconut water,sharbat,sugarcane juice,ganne ka juice,kulfi,falooda,roti,naan,tandoori,kebab,kabab,tikka,paneer tikka,seekh,rajma chawal,dal chawal,dal makhani,khichdi,poha,upma,uttapam,masala dosa,masala chai,cutting chai,chai sutta,maggi,momo,chowmein,chow mein,manchurian,fried rice,egg rice,frankie,kathi roll,egg roll,chicken roll,chicken curry,fish curry,fish fry,butter chicken,chicken biryani,chicken fry,paneer butter masala,egg curry,anda bhurji,egg bhurji,omelette,bread omelette,milkshake,cold drink,cold drinks,coke,pepsi,sprite,chips,kurkure,biscuit,biscuits,chocolate,namkeen,dhaba,tapri,haldiram,bikanervala,chaayos,chai point,third wave,blue tokai,barbeque nation,faasos,behrouz,eatsure,burger king,pizza hut,la pinoz,dineout,filter coffee,kaapi,chaya,appam,puttu,porotta,sadya,biriyani,briyani,beef fry,pet puja,party food,bhukh,khaana peena,khana peena,चाय,खाना,नाश्ता,कॉफी,समोसा,पानी पूरी,गोलगप्पे,चाट,मिठाई,बिरयानी,डोसा,इडली,वड़ा पाव,पाव भाजी,लस्सी,रोटी,जलेबी,मोमोज,पिज्जा,होटल का खाना,ढाबा',
+groceries:'grocery,groceries,vegetables,veggies,sabzi,fruit,fruits,milk,curd,paneer,eggs,bread,butter,rice,atta,flour,dal,cooking oil,sugar,chicken,mutton,fish,meat,supermarket,kirana,bigbasket,big basket,blinkit,zepto,instamart,swiggy instamart,dmart,reliance fresh,lulu,detergent,soap,toilet paper,household,water can,sabji,subzi,subji,sabziwala,tarkari,bhaji,doodh,dudh,dahi,anda,ande,chawal,aata,besan,maida,sooji,suji,rava,masala,masale,haldi,mirch,mirchi,namak,cheeni,chini,shakkar,gud,jaggery,tel,sarson tel,sunflower oil,ghee,pyaz,pyaaz,onion,onions,aloo,aaloo,potato,tamatar,tomato,adrak,lehsun,dhania,nimbu,palak,bhindi,gobi,kela,seb,aam,mango,banana,apples,ration,rashan,raashan,kirane,parchun,mandi,jiomart,country delight,milkbasket,licious,freshtohome,natures basket,surf excel,harpic,vim,jhadu,pocha,agarbatti,water bottle,bisleri,paani ki bottle,pani ki bottle,सब्जी,सब्ज़ी,दूध,दही,अंडे,चावल,आटा,दाल,तेल,चीनी,नमक,मसाला,प्याज,आलू,टमाटर,फल,राशन,किराना,घी,पनीर',
+rent:'rent,house rent,room rent,maintenance,society,deposit,landlord,pg,hostel,maid,cook,housekeeping,plumber,electrician,carpenter,repair,furniture,mattress,kiraya,kiraaya,ghar ka kiraya,makaan,makan malik,makaan malik,bai,kaamwali,kamwali,kaam wali bai,naukrani,bawarchi,flat rent,flat,brokerage,broker,packers and movers,gas chulha,pankha repair,ac repair,ac service,किराया,घर का किराया,मकान,बाई,कामवाली',
+bills:'bill,bills,electricity,electricity bill,current bill,water bill,gas,gas bill,gas cylinder,cylinder,wifi,wi-fi,internet,broadband,recharge,mobile recharge,phone bill,mobile bill,jio,airtel,vodafone,dth,postpaid,prepaid,insurance,tax,taxes,icloud,google one,bijli,bijlee,bijli bill,bijli ka bill,light bill,light ka bill,paani ka bill,pani ka bill,pani bill,silinder,indane,hp gas,bharat gas,jiofiber,jio fiber,airtel fiber,act fibernet,bsnl,vi recharge,net pack,data pack,top up,topup,tata play,tata sky,dish tv,cable tv,bescom,kseb,lic,lic premium,policy,premium,newspaper,akhbaar,akhbar,बिजली,बिजली का बिल,पानी का बिल,बिल,रिचार्ज,गैस,सिलेंडर,बीमा',
+travel:'travel,petrol,diesel,fuel,uber,ola,rapido,taxi,cab,auto,rickshaw,bus,train,metro,flight,ticket to,bus ticket,train ticket,flight ticket,irctc,indigo,parking,toll,fastag,car wash,car service,bike service,trip,airbnb,hotel,oyo,makemytrip,redbus,bike rental,car rental,gaadi,gadi,riksha,rikshaw,riksa,e rickshaw,tuktuk,tuk tuk,tempo,auto kiraya,bus kiraya,taxi kiraya,cab kiraya,bhada,bhaada,petrol pump,cng,namma yatri,nammayatri,blusmart,local train,vande bharat,rajdhani,safar,yatra,ghumna,ghoomna,puncture,panchar,servicing,tyre,challan,goibibo,ixigo,cleartrip,air india,akasa,spicejet,rail ticket,ksrtc,volvo,पेट्रोल,डीजल,ऑटो,रिक्शा,बस,ट्रेन,मेट्रो,टैक्सी,गाड़ी,यात्रा,सफर,टिकट',
+shopping:'shopping,amazon,flipkart,myntra,ajio,meesho,nykaa,clothes,dress,shirt,tshirt,t-shirt,jeans,shoes,slippers,bag,watch,phone,mobile,laptop,headphones,earphones,charger,ikea,zara,gift,gifts,present,makeup,cosmetics,perfume,jewellery,kapde,kapda,kapdaa,joote,joota,jute,juta,chappal,chappals,sandals,saree,sari,kurta,kurti,lehenga,salwar,dupatta,sherwani,jhumka,bindi,mehendi,mehndi,bangles,chudi,chudiyan,tohfa,rakhi,shagun,lifafa,shaadi gift,wedding gift,birthday gift,decathlon,croma,vijay sales,reliance digital,tanishq,lenskart,snapdeal,westside,zudio,max fashion,pantaloons,mall,bazaar,bazar,khareedari,kharidari,stationery,copy pen,कपड़े,जूते,चप्पल,साड़ी,कुर्ता,खरीदारी,शॉपिंग,तोहफा,बाजार',
+health:'health,medicine,medicines,tablets,pharmacy,medical,apollo,pharmeasy,1mg,doctor,hospital,clinic,dentist,dental,blood test,lab test,checkup,physio,therapy,gym,fitness,protein,yoga,haircut,salon,spa,parlour,skincare,sanitary pads,dawai,dawaai,dawa,davai,dava,dawaiyan,dawakhana,goli,aspatal,aspataal,haspatal,ilaj,ilaaj,nai,naai,baal,baal katwaye,hair cut,shaving,crocin,dolo,paracetamol,ayurvedic,patanjali,netmeds,practo,cultfit,cult fit,beauty parlour,parlor,facial,waxing,massage,malish,chashma,spectacles,eye test,vaccine,injection,sugar test,x-ray,xray,pads,दवाई,दवा,डॉक्टर,अस्पताल,इलाज,गोली,जिम,नाई',
+fun:'movie,movies,cinema,pvr,inox,bookmyshow,netflix,prime video,hotstar,spotify,youtube premium,concert,game,games,gaming,playstation,steam,bowling,party,club,museum,zoo,amusement park,event,books,cricket,football,badminton,turf,picture,film,films,filam,philim,tamasha,mela,natak,jiocinema,jiohotstar,sonyliv,zee5,ott,ipl,match ticket,movie ticket,movie tickets,concert ticket,garba,dandiya,holi,diwali,pataka,patake,pataakhe,crackers,standup,stand up,comedy show,bgmi,pubg,free fire,dream11,box cricket,masti,ghumne phirne,picnic,resort,water park,wonderla,imagica,फिल्म,सिनेमा,मेला,खेल,मस्ती,पटाखे',
+emi:'emi,loan,loans,car loan,bike loan,home loan,bike emi,car emi,phone emi,credit card,card bill,credit card bill,installment,instalment,interest,bajaj finance,udhaar,udhar,udhari,karz,karza,karja,kist,kisht,qist,kisht bhari,byaj,byaaj,chit fund,chitty,gold loan,personal loan,education loan,lazypay,simpl,cred,किस्त,उधार,कर्ज,लोन,ब्याज',
+vice:'cigarette,cigarettes,cig,cigs,smoke,smokes,sutta,tobacco,vape,hookah,beer,wine,whisky,whiskey,vodka,rum,gin,brandy,alcohol,liquor,drinks,bar,pub,toddy,brewery,booze,bidi,beedi,biri,gutka,gutkha,khaini,paan,pan masala,paan masala,vimal,rajnigandha,mawa,daru,daaru,daru party,daaru party,beer party,sharab party,sharab,sharaab,theka,peg,pegs,desi daru,madira,tadi,old monk,kingfisher,bira,tuborg,budweiser,corona,heineken,carlsberg,magic moments,royal stag,blenders pride,wine shop,sutte,ciggy,ciggie,ciggies,marlboro,gold flake,goldflake,classic milds,milds,hukka,sheesha,shisha,nasha,talli,boozing,दारू,शराब,सिगरेट,बीड़ी,गुटखा,पान,बियर,ठेका',
+other:'puja,pooja,mandir,temple,church,masjid,gurudwara,daan,chanda,donation,charity,tip,fine,school fees,tuition,college fees,पूजा,दान,मंदिर'};
+const KEYS=Object.entries(WORDS).flatMap(([c,w])=>w.split(',').map(k=>[k,c]));
+// One slip apart: a letter missing, extra, wrong, or two swapped.
+function near(a,b){
+  if(Math.abs(a.length-b.length)>1||a===b)return a===b;
+  let i=0;while(a[i]===b[i])i++;
+  const x=a.slice(i),y=b.slice(i);
+  return x.slice(1)===y.slice(1)||x===y.slice(1)||x.slice(1)===y||(x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2));
+}
+function guess(text){
+  const t=text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim(),padded=' '+t+' ',last=t.split(' ').pop();
+  let best='',score=0;
+  for(const [k,c] of KEYS){
+    // A whole word or phrase counts most; from the fourth letter, the word still being typed counts too.
+    const n=padded.includes(' '+k+' ')?k.length+.5:last.length>=4&&!k.includes(' ')&&k.startsWith(last)?last.length*.9:0;
+    if(n>score){score=n;best=c}
+  }
+  if(!best)for(const w of t.split(' '))if(w.length>4)for(const [k,c] of KEYS)if(k.length>4&&w[0]===k[0]&&near(w,k))return c;
+  return best;
+}
+let guessing=false,usual='';
+$('memo').addEventListener('input',()=>{
+  const t=$('memo').value.trim().toLowerCase();if(!guessing)return;
+  // How you filed the same words before comes first, then the word list, then the category it opened with.
+  const last=t&&everything().filter(x=>x.note.trim().toLowerCase()===t).sort(newest)[0],c=$('cat-'+(last?.cat||guess(t)||usual));
+  if(c&&!c.checked){c.checked=true;picked()}
+});
+$('memo').onkeydown=e=>{if(quick&&e.key==='Enter'&&!e.isComposing){e.preventDefault();$('amt').focus()}};
+const splitError=()=>how==='equal'?'That is too small to split.':how==='percent'?'Enter a percentage from 0 to 100 that leaves something to pay back.':'The share must be no more than the amount, and leave something to pay back.';
 // ---- settle up
 let editingPay=null,sPaid='';
 function openS(x){
@@ -840,17 +940,17 @@ media.addEventListener('change',paint);paint();
 $('me').onclick=()=>$('pd').showModal();$('pd').onclick=e=>{if(e.target===$('pd'))$('pd').close()};$('pc').onclick=()=>$('pd').close();
 $('upload').onclick=()=>$('photo').click();
 const vv=window.visualViewport;
-if(vv){const fitKeyboard=()=>{const r=document.documentElement.style;r.setProperty('--vvh',vv.height+'px');const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);r.setProperty('--kb',kb+'px');document.documentElement.classList.toggle('kb',kb>120)};vv.addEventListener('resize',fitKeyboard);vv.addEventListener('scroll',fitKeyboard);fitKeyboard()}
+if(vv){const fitKeyboard=()=>{const r=document.documentElement.style;r.setProperty('--vvh',vv.height+'px');const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);r.setProperty('--kb',kb+'px');document.documentElement.classList.toggle('kb',kb>120);document.documentElement.classList.toggle('tight',kb>120&&vv.height<312)};vv.addEventListener('resize',fitKeyboard);vv.addEventListener('scroll',fitKeyboard);fitKeyboard()}
 const go=m=>{if(m<'2020-01'||m>'2099-12')return;month=m;showAll=false;$('q').value='';render()};
 $('thismonth').onclick=()=>go(today().slice(0,7));
 $('eye').onclick=()=>{const show=$('pw').type==='password';$('pw').type=show?'text':'password';$('eye').textContent=show?'Hide':'Show';$('eye').setAttribute('aria-pressed',show)};
 $('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;render();scrollTo(0,0)}};
-const picked=()=>{repUI();const y=new Date();y.setDate(y.getDate()-1);$('d0').setAttribute('aria-pressed',$('date').value===today());$('d1').setAttribute('aria-pressed',$('date').value===ymd(y))};
-$('d0').onclick=()=>{$('date').value=today();dateTouched=false;picked()};
-$('d1').onclick=()=>{const d=new Date();d.setDate(d.getDate()-1);$('date').value=ymd(d);dateTouched=true;picked()};
+const picked=()=>{repUI();{const c=document.querySelector('[name=cat]:checked')?.value;$('qcat').innerHTML=icon(c)+`<span>${esc(SHORT[c]||'Other')}</span>`}$('qcat').setAttribute('aria-label','Category: '+(NAME[document.querySelector('[name=cat]:checked')?.value]||'Other'));const y=new Date();y.setDate(y.getDate()-1);$('d0').setAttribute('aria-pressed',$('date').value===today());$('d1').setAttribute('aria-pressed',$('date').value===ymd(y));$('qdate').lastElementChild.textContent=$('date').value===today()?'Today':$('date').value===ymd(y)?'Yesterday':$('date').value?dayMonth($('date').value):'Pick a date'};
+$('d0').onclick=()=>{$('date').value=today();dateTouched=false;picked();if(quick)back()};
+$('d1').onclick=()=>{const d=new Date();d.setDate(d.getDate()-1);$('date').value=ymd(d);dateTouched=true;picked();if(quick)back()};
 $('date').onchange=()=>{dateTouched=true;picked()};
 $('add').onclick=()=>openX();$('budget').onclick=openB;$('bf').oninput=()=>{$('be').textContent='';sums()};$('xf').addEventListener('input',()=>$('xe').textContent='');$('xf').addEventListener('click',e=>{if(e.target.closest('#again,.when,.seg'))$('xe').textContent=''});$('lf').oninput=()=>$('le').textContent='';
-$('xc').onclick=()=>$('xd').close();$('bc').onclick=()=>$('bd').close();
+$('xc').onclick=()=>quick&&page!=='main'?back():$('xd').close();$('bc').onclick=()=>$('bd').close();
 $('q').oninput=list;
 // The picture is cropped square and shrunk to 160px before it is saved.
 $('photo').onchange=async()=>{
@@ -868,7 +968,7 @@ $('rday').innerHTML=Array.from({length:31},(_,i)=>`<option value="${i+1}">${nth(
 $('rp').onchange=repUI;
 $('reps').onclick=()=>{$('pd').close();$('rd').showModal()};$('rc').onclick=()=>$('rd').close();$('rd').onclick=e=>{if(e.target===$('rd'))$('rd').close();const b=e.target.closest('[data-rep]'),r=b&&repeats.find(x=>x.id===b.dataset.rep);if(r)openX(null,r)};
 $('repadd').onclick=()=>{$('rd').close();openX();$('rp').checked=true;repUI()};
-$('sp').onchange=()=>{splitUI();if($('sp').checked)$('spnote').scrollIntoView({block:'nearest'})};$('amt').oninput=splitUI;$('share').oninput=splitUI;
+$('sp').onchange=()=>{shape();if(quick)$($('memo').value?'amt':'memo').focus();else if($('sp').checked)$('spnote').scrollIntoView({block:'nearest'})};$('amt').oninput=splitUI;$('share').oninput=splitUI;
 $('more').onclick=()=>{showAll=!showAll;list()};
 $('prev').onclick=()=>go(shift(month,-1));$('next').onclick=()=>go(shift(month,1));
 $('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b){chosen=b.dataset.d;render()}};
@@ -877,11 +977,16 @@ $('list').onclick=e=>{const b=e.target.closest('button[data-id]'),r=b&&everythin
 
 $('xf').onsubmit=e=>{
   e.preventDefault();if(!$('xd').open)return;
+  // On a page of its own, the tick means done, not save.
+  if(quick&&page!=='main'){
+    if(page==='split'&&own()&&money($('amt').value)>0&&!(owed().owe>0))$('xe').textContent=splitError();else back();
+    return;
+  }
   const a=money($('amt').value),d=dateTouched&&!editingRep?$('date').value:today();
   if(!(a>0)){$('xe').textContent='Enter an amount above zero, like 250 or 99.50.';$('amt').focus();return}
   if(!/^20[2-9]\d-\d\d-\d\d$/.test(d)){$('xe').textContent='Pick a date from 2020 onwards.';return}
   const on=$('sp').checked&&!!partner(),{owe:h,pct1}=on?owed():{};
-  if(on&&!(h>0)){$('xe').textContent=how==='equal'?'That is too small to split.':how==='percent'?'Enter a percentage from 0 to 100 that leaves something to pay back.':`The share must be no more than the amount, and leave something to pay back.`;return}
+  if(on&&!(h>0)){$('xe').textContent=splitError();return}
   const split=on?{paid:payer,how,pct1}:{};
   const cat=document.querySelector('[name=cat]:checked').value;
   if(editingRep){
@@ -890,9 +995,9 @@ $('xf').onsubmit=e=>{
   }
   const from=linked(),again=$('rp').checked,rep=again&&!from?{id:crypto.randomUUID(),amount:a,cat,note:$('memo').value.trim(),day:Number(d.slice(8)),share:on?h:0,...split,last:lastFor(d)}:undefined;
   const was=editing,note=$('memo').value.trim(),stop=from&&!again?from.id:undefined,x=editingShared;
-  const back=view==='both'&&on;
+  const stay=view==='both'&&on;
   try{localStorage.setItem('lastCat',cat)}catch{}
-  $('xd').close();month=d.slice(0,7);view=back?'both':'me';
+  $('xd').close();month=d.slice(0,7);view=stay?'both':'me';
   if(on){
     const row={type:'x',amount:a,owe:h,...split,cat,note,date:d,editor:me,...(rep&&{rep:rep.id}),...(stop&&{rep:null})};
     change([x?{t:'s',k:'edit',id:x.id,row}:{t:'s',k:'put',item:{id:crypto.randomUUID(),...(from&&!stop&&{rep:from.id}),...row,by:me,created_at:new Date().toISOString()}},
