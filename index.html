@@ -158,7 +158,11 @@ input:not([type=radio]):not([type=checkbox]):not([type=file]):not(#q){display:bl
 input[type=checkbox]{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin:0;flex:none;border:2px solid var(--mute);border-radius:7px;display:grid;place-items:center;background:none}
 input[type=checkbox]:checked{background:var(--ink);border-color:var(--ink)}input[type=checkbox]:checked::after{content:'';width:6px;height:11px;margin-top:-3px;border:solid var(--card);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 ::placeholder{color:var(--mute);opacity:1}#amt::placeholder,#total::placeholder{opacity:.45}
-.tick{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}#spbox{display:grid;gap:6px}.extras{display:grid;gap:2px}.mini{font-weight:700;font-size:14px;margin-top:4px}#how button{padding:0 2px;font-size:14px}
+.tick{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}#spbox{display:grid;gap:6px}.extras{display:grid;gap:2px}.mini{font-weight:700;font-size:14px;margin-top:4px}#spmore{display:grid;gap:6px}
+#spsay{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;border-radius:16px;text-align:left;font-size:15px;line-height:1.3}
+#spsay::after{content:'';flex:none;width:8px;height:8px;margin:-4px 4px 0 0;border:solid var(--mute);border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}#spsay[aria-expanded=true]::after{transform:rotate(-135deg);margin-top:4px}
+#spopts{display:grid;gap:6px}#spopts button{display:block;width:100%;min-height:52px;padding:7px 16px;border-radius:16px;text-align:left;font-size:15px;line-height:1.3;background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
+#spopts button span{display:block;font-size:13px;font-weight:500;color:var(--mute)}#spopts [aria-pressed=true]{background:var(--ink);color:var(--card);box-shadow:none}#spopts [aria-pressed=true] span{color:inherit;opacity:.8}
 #owebox{grid-column:1/-1}#owe{font-size:16px}#swho button{padding:0 4px;font-size:14px}#xd{scroll-padding:74px 0 98px}#spnote{min-height:21px}
 #shared .e:last-child{border:0}#sharemore{width:100%;margin-top:12px}#shared .e>.amtcol{flex:none;text-align:right;font-size:12px;font-weight:500;color:var(--mute);line-height:1.3}#shared .e>.amtcol strong{display:block;font-size:16px;color:var(--ink);white-space:nowrap}.ticks{display:flex;flex-wrap:wrap;gap:0 16px}
 #rday{-webkit-appearance:none;appearance:none;display:block;width:100%;height:48px;margin-top:6px;border:0;border-radius:16px;background:var(--fill);color:inherit;padding:0 16px;font:inherit;font-weight:500;font-size:16px}.pick{display:block;position:relative}.pick::after{content:'';position:absolute;right:20px;top:18px;width:8px;height:8px;border:solid var(--mute);border-width:0 2.2px 2.2px 0;transform:rotate(45deg);pointer-events:none}#replist .e:last-child{border:0}#replist .e{min-height:56px}
@@ -246,9 +250,11 @@ summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;
     <div class="ticks"><label class="tick" id="rprow"><input type="checkbox" id="rp"><span>Repeat monthly</span></label><label class="tick" id="splitset" hidden><input type="checkbox" id="sp"><span id="splabel">Split</span></label></div>
     <p class="mute" id="rpnote" hidden></p>
     <div id="spbox" hidden>
-      <p class="mini" id="payl">Paid by</p><div class="seg" id="payer" role="group" aria-labelledby="payl"><button type="button" data-p="me">Me</button><button type="button" data-p="them"></button></div>
-      <p class="mini" id="howl">Split</p><div class="seg" id="how" role="group" aria-labelledby="howl"><button type="button" data-h="equal">Equally</button><button type="button" data-h="exact">Amount</button><button type="button" data-h="percent">Percent</button><button type="button" data-h="full">Full</button></div>
-      <label id="sharerow" hidden><span id="shlabel">Their share (₹)</span><input id="share" inputmode="decimal" autocomplete="off"></label>
+      <button type="button" id="spsay" aria-expanded="false" aria-controls="spopts"></button>
+      <div id="spopts" role="group" aria-label="Who paid and how it is split" hidden></div>
+      <div id="spmore" hidden><p class="mini" id="payl">Paid by</p><div class="seg" id="payer" role="group" aria-labelledby="payl"><button type="button" data-p="me">You</button><button type="button" data-p="them"></button></div>
+      <p class="mini" id="howl">Split by</p><div class="seg" id="how" role="group" aria-labelledby="howl"><button type="button" data-h="exact">Amount</button><button type="button" data-h="percent">Percent</button></div>
+      <label id="sharerow"><span id="shlabel">Their share (₹)</span><input id="share" inputmode="decimal" autocomplete="off"></label></div>
       <p class="mute" id="spnote" aria-live="polite"></p></div>
   </div>
   <label>Note (optional)<input id="memo" maxlength="120" autocomplete="off" placeholder="What was it for?"></label>
@@ -712,7 +718,7 @@ function openX(r,rep){
   // A shared expense stays shared; it can be deleted instead.
   $('splitset').hidden=!mate||!!x;$('splabel').textContent=`Split with ${mate?.name||''}`;
   $('sp').checked=!!mate&&(!!was||(!r&&!rep&&view==='both'));
-  payer=was?.paid||me;how=was?.how||'equal';
+  payer=was?.paid||me;how=was?.how||'equal';choosing=false;
   $('payer').lastElementChild.textContent=mate?.name||'';
   $('share').value=!was?'':how==='percent'?pctFor(was.pct1):partOf(other(),was);
   splitUI();picked();$('xd').showModal();if(!r&&!rep)$('amt').focus();
@@ -725,7 +731,7 @@ function repUI(){
   if(was)$('rpnote').textContent=on?'Changes here are for this month only. For future months, tap your picture, then Monthly expenses.':'It will stop repeating. Entries already added stay.';
   else if(on&&ok){const day=Number(d.slice(8));$('rpnote').textContent=`Added by itself on the ${nth(day)} of every month${day>28?', or the last day of shorter ones':''}. Next: ${dayMonth(nextOf({last:lastFor(d),day}))}.`}
 }
-let payer='',how='equal',editingShared=null;
+let payer='',how='equal',editingShared=null,choosing=false;
 // Percentages are stored for the first person, so both phones read them the same way.
 const pctFor=p=>p==null?50:add([other()==='p1'?p:100-p]);
 // What the one who didn't pay owes the one who did. An odd paisa in an equal split stays with the payer.
@@ -742,20 +748,35 @@ function splitUI(){
   const on=$('sp').checked&&!!partner();$('spbox').hidden=!on;if(!on)return;
   for(const b of $('payer').children)b.setAttribute('aria-pressed',(b.dataset.p==='me')===(payer===me));
   for(const b of $('how').children)b.setAttribute('aria-pressed',b.dataset.h===how);
-  $('sharerow').hidden=how!=='exact'&&how!=='percent';$('shlabel').textContent=`${partner().name}'s share (${how==='percent'?'%':'₹'})`;
+  const n=partner().name,mine=payer===me,own=how==='exact'||how==='percent';
+  $('spsay').textContent=how==='full'?(mine?'You are owed the full amount':`${n} is owed the full amount`):`Paid by ${mine?'you':n} and split ${{equal:'equally',exact:'by amount',percent:'by percent'}[how]}`;
+  $('spsay').setAttribute('aria-expanded',choosing);$('spopts').hidden=!choosing;$('spmore').hidden=choosing||!own;
+  // The four usual cases, each with what it comes to.
+  const all=money($('amt').value),half=Math.floor(Math.round(all*100)/2)/100,sum=(v,word)=>all>0?inr(v):word;
+  $('spopts').innerHTML=[['me','equal','You paid, split equally',`${n} owes you ${sum(half,'half')}`],['me','full','You are owed the full amount',`${n} owes you ${sum(all,'all of it')}`],['them','equal',`${n} paid, split equally`,`You owe ${n} ${sum(half,'half')}`],['them','full',`${n} is owed the full amount`,`You owe ${n} ${sum(all,'all of it')}`]]
+    .map(([p,h,t,d])=>`<button type="button" data-o="${p}-${h}" aria-pressed="${h===how&&(p==='me')===mine}">${esc(t)}<span>${esc(d)}</span></button>`).join('')+`<button type="button" data-o="more" aria-pressed="${own}">More options<span>Exact amounts or percentages</span></button>`;
+  $('shlabel').textContent=`${partner().name}'s share (${how==='percent'?'%':'₹'})`;
   const {a,owe}=owed();
-  $('spnote').textContent=!(owe>0)?(how==='full'?`${payer===me?partner().name+' owes':'You owe'} the whole amount.`:''):`Your share is ${inr(partOf(me,{paid:payer,amount:a,owe}))}. ${payer===me?`${partner().name} owes you`:`You owe ${partner().name}`} ${inr(owe)}.`;
+  $('spnote').hidden=choosing;$('spnote').textContent=!(owe>0)?(how==='full'?`${payer===me?partner().name+' owes':'You owe'} the whole amount.`:''):`Your share is ${inr(partOf(me,{paid:payer,amount:a,owe}))}. ${payer===me?`${partner().name} owes you`:`You owe ${partner().name}`} ${inr(owe)}.`;
 }
 $('payer').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;payer=b.dataset.p==='me'?me:other();splitUI()};
-$('how').onclick=e=>{
-  const b=e.target.closest('[data-h]');if(!b||b.dataset.h===how)return;
-  // Start from the split shown so far.
-  const {a,owe}=owed();how=b.dataset.h;
-  const part=owe>=0?partOf(other(),{paid:payer,amount:a,owe}):NaN;
-  if(how==='exact')$('share').value=isNaN(part)?'':part;
-  if(how==='percent')$('share').value=isNaN(part)?50:Math.round(part/a*100);
-  splitUI();if(how==='exact'||how==='percent')$('share').select();
-  $('spnote').scrollIntoView({block:'nearest'});if(!$('sharerow').hidden)$('sharerow').scrollIntoView({block:'nearest'});
+// Start from the split shown so far.
+function setHow(h){
+  if(h===how)return;
+  const {a,owe}=owed(),part=owe>=0?partOf(other(),{paid:payer,amount:a,owe}):NaN;how=h;
+  if(h==='exact')$('share').value=isNaN(part)?'':part;
+  if(h==='percent')$('share').value=isNaN(part)?50:Math.round(part/a*100);
+}
+const own=()=>how==='exact'||how==='percent';
+const reveal=()=>{$(choosing?'spopts':'spnote').scrollIntoView({block:'nearest'});if(!choosing&&own())$('sharerow').scrollIntoView({block:'nearest'})};
+$('how').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;setHow(b.dataset.h);choosing=false;splitUI();$('share').select();reveal()};
+// Closing the keyboard makes room for all the choices.
+$('spsay').onclick=()=>{$('spsay').focus({preventScroll:true});choosing=!choosing;splitUI();reveal()};
+$('spopts').onclick=e=>{
+  const b=e.target.closest('[data-o]');if(!b)return;
+  if(b.dataset.o==='more'){if(!own())setHow('exact')}
+  else{const [p,h]=b.dataset.o.split('-');payer=p==='me'?me:other();how=h}
+  choosing=false;splitUI();if(own())$('share').select();else $('spsay').focus({preventScroll:true});reveal();
 };
 // ---- settle up
 let editingPay=null,sPaid='';
