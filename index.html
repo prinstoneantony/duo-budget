@@ -21,7 +21,7 @@
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark;--c-food:#f0b75a;--c-groceries:#7fd09a;--c-rent:#93b0f5;--c-bills:#b9a3f0;--c-travel:#6fd0de;--c-shopping:#f09cc6;--c-health:#6fd6c4;--c-fun:#e3a873;--c-emi:#a9b8d2;--c-vice:#d99ab2;--c-other:#b4b4ba;--bg:#000;--card:#161618;--ink:#f5f5f5;--mute:#a2a2a8;--line:#2c2c30;--fill:#27272a;--bad:#ff5a5f;--good:#7fd09a;--owe:#f4a275}
 @media(prefers-color-scheme:dark){:root:not([data-mode]){--c-food:#f0b75a;--c-groceries:#7fd09a;--c-rent:#93b0f5;--c-bills:#b9a3f0;--c-travel:#6fd0de;--c-shopping:#f09cc6;--c-health:#6fd6c4;--c-fun:#e3a873;--c-emi:#a9b8d2;--c-vice:#d99ab2;--c-other:#b4b4ba;--bg:#000;--card:#161618;--ink:#f5f5f5;--mute:#a2a2a8;--line:#2c2c30;--fill:#27272a;--bad:#ff5a5f;--good:#7fd09a;--owe:#f4a275}}
 *{box-sizing:border-box;min-width:0}
-html:has(dialog[open]){overflow:hidden}
+html{overflow-anchor:none}html:has(dialog[open]){overflow:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 'Space Grotesk',system-ui,sans-serif;overflow-x:clip;padding-top:env(safe-area-inset-top,0px);font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
 button,input{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:22px;background:var(--fill);padding:0 16px;font-weight:700;cursor:pointer;touch-action:manipulation;overflow-wrap:normal}
@@ -146,7 +146,7 @@ label,legend{font-weight:700;font-size:14px;padding:0}fieldset{border:0;margin:0
 input:not([type=radio]):not([type=checkbox]):not([type=file]):not(#q){display:block;width:100%;height:48px;margin-top:6px;border:0;border-radius:16px;background:var(--fill);padding:0 16px;font-weight:500;font-size:16px}
 #amt,#total{height:60px!important;font:700 30px/1 'Space Grotesk',system-ui,sans-serif!important}
 .chips{display:flex;gap:8px;margin-top:6px}
-#again{overflow-x:auto;scrollbar-width:none}#again button{flex:none;font-size:14px}
+#again,#again button{touch-action:pan-x}#again{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}#again button{flex:none;font-size:14px}
 .chips.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .chips input{position:absolute;opacity:0;pointer-events:none}
 .chips label{position:relative;display:grid}
@@ -163,7 +163,10 @@ input[type=checkbox]:checked{background:var(--ink);border-color:var(--ink)}input
 ::placeholder{color:var(--mute);opacity:1}#amt::placeholder,#total::placeholder{opacity:.45}
 .tick{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}#spbox{display:grid;gap:6px}.extras{display:grid;gap:2px}.mini{font-weight:700;font-size:14px;margin-top:4px}/* The short screen for a shared expense: one thing at a time, each choice on its own page. */
 :root{--good:#1f7a43;--owe:#b0440c}
-#xd.quick{height:min(640px,calc(var(--vvh,100dvh) - 8px))}.quick #xf{height:100%;grid-template-rows:auto;display:flex;flex-direction:column;gap:6px}
+#xd.quick{height:min(640px,calc(var(--vvh,100dvh) - 8px))}
+/* On a phone the add screen is a whole page. The keyboard covers its empty lower part, and the date row sits just above the keys. */
+@media(max-width:759px){#xd.quick{position:fixed;inset:var(--pan,0px) 0 auto;margin:0;width:100%;height:100vh;height:100dvh;max-height:none;border-radius:0;padding-bottom:var(--keys,0px);scroll-padding-bottom:var(--keys,0px)}#xd.quick::backdrop{background:var(--card)}
+.quick[data-page=main] #quick{justify-content:flex-start;padding-top:clamp(0px,4vh,28px)}.kb .quick[data-page=main] #quick{justify-content:center;padding-top:0}#xd.quick #xf{height:auto;min-height:100%;max-width:480px;margin-inline:auto}#xd.quick .dhead{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}.tight #xd.quick .dhead{padding-top:calc(env(safe-area-inset-top,0px) + 4px)}}.quick #xf{height:100%;grid-template-rows:auto;display:flex;flex-direction:column;gap:6px}
 .quick #xc{order:-1}.quick .dhead{padding-block:8px 4px}#qwith{flex:0 1 auto;display:flex;align-items:center;gap:8px;background:none;font-size:15px;padding:0 6px}#qwith .av{width:28px;height:28px;font-size:14px;background:var(--fill)}
 #qsave{color:var(--mute);background:var(--fill)}#qsave.ready{background:var(--ink);color:var(--card)}
 .quick #catset,.quick #againbox,.quick #whenbox,.quick .extras,.quick #memobox,.quick .acts{display:none}
@@ -411,7 +414,16 @@ function drawBar(html,key,used){
   }
 }
 const live_=()=>month===today().slice(0,7);
+// Held at its height while it is redrawn, so the page never jumps.
 function render(){
+  const root=document.documentElement,hold=document.body.style,y=scrollY;hold.minHeight=root.scrollHeight+'px';
+  try{draw()}finally{
+    hold.minHeight='';
+    const to=Math.min(y,Math.max(0,root.scrollHeight-innerHeight));
+    if(y>0&&Math.abs(scrollY-to)>1)scrollTo(0,to);
+  }
+}
+function draw(){
   const both=view==='both',stats=view==='stats';
   document.body.dataset.view=view;document.querySelector('.dash').hidden=stats;
   tabs();$('who').textContent=nameOf(me);$('avatar').innerHTML=$('pface').innerHTML=face(me);$('nophoto').hidden=!myPhoto;$('upload').textContent=myPhoto?'Change photo':'Upload photo';$('month').textContent=local(month).toLocaleDateString('en-US',{month:'short',year:'numeric'});
@@ -519,6 +531,8 @@ const newest=(a,z)=>z.date.localeCompare(a.date)||z.created_at.localeCompare(a.c
 function list(){
   const q=$('q').value.trim().toLowerCase();
   const rs=mine(month).filter(r=>!q||(r.note+' '+(NAME[r.cat]||'Other')).toLowerCase().includes(q)).sort(newest);
+  // Few results would shorten the page and slide the search box behind the keyboard.
+  const lb=$('listbox');lb.style.minHeight=q?lb.style.minHeight||Math.min(lb.offsetHeight,innerHeight)+'px':'';
   let last='',h='';
   const cut=showAll||q?rs.length:5;
   $('q').hidden=!showAll&&!q;$('more').hidden=q!==''||rs.length<=5;$('more').textContent=showAll?'Show fewer':`Show all ${rs.length}`;
@@ -632,9 +646,13 @@ function applyOp(f,o){
   else if(o.k==='photo'){if(o.v)f.avatar=o.v;else delete f.avatar}
 }
 let base=null,flushing=false,problem=null,stale='',fails=0,retry;
-let unsynced=new Set();
+let unsynced=new Set(),drawn='';
 const current=()=>{const d=tidy(structuredClone(base));for(const o of queued(me))applyOp(d,o);return d};
-const show=()=>{catchUp();const d=current();unsynced=new Set(queued(me).map(o=>o.e?.id??o.item?.id??o.id).filter(Boolean));apply(d,currentShared());render();status()};
+const show=()=>{catchUp();const d=current();unsynced=new Set(queued(me).map(o=>o.e?.id??o.item?.id??o.id).filter(Boolean));apply(d,currentShared());
+  // A refresh that brings nothing new leaves the screen alone.
+  const now=JSON.stringify([me,today(),rows,budgets,repeats,shared,totals,members,myPhoto,[...unsynced]]);
+  if(now!==drawn){render();drawn=now}
+  status()};
 const cache=()=>store.set('cache:'+me,{own:base,totals,members,ledger});
 function status(){
   const n=me?queued(me).length:0;
@@ -714,7 +732,7 @@ function gate(msg,form,out){
   $('app').hidden=true;$('gate').hidden=false;$('gmsg').textContent=msg;$('gate').classList.toggle('loading',msg==='Loading');$('lf').hidden=!form;$('gout').hidden=!out;
 }
 function session(s){
-  token=s?.token||'';me=s?.me||null;loads++;members=[];rows=[];budgets=[];totals={};view='me';myPhoto='';undoOps=null;repeats=[];shared=[];showShared=false;ledger={items:{}};fresh=false;$('toast').hidden=true;chosen='';
+  token=s?.token||'';me=s?.me||null;loads++;drawn='';members=[];rows=[];budgets=[];totals={};view='me';myPhoto='';undoOps=null;repeats=[];shared=[];showShared=false;ledger={items:{}};fresh=false;$('toast').hidden=true;chosen='';
   base=null;barWas={};problem=null;stale='';fails=0;clearTimeout(retry);note('');showAll=false;$('q').value='';$('le').textContent='';$('pw').type='password';$('eye').textContent='Show';$('eye').setAttribute('aria-pressed',false);
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
   if(!me)return gate('Log in to see your money.',true);
@@ -797,7 +815,7 @@ function setHow(h){
   if(h==='percent')$('share').value=isNaN(part)?50:Math.round(part/a*100);
 }
 const own=()=>how==='exact'||how==='percent';
-const reveal=()=>{$(choosing?'spopts':'spnote').scrollIntoView({block:'nearest'});if(own())$('sharerow').scrollIntoView({block:'nearest'})};
+const reveal=()=>{$(choosing?'spopts':'spnote').scrollIntoView({block:'nearest'});if(own()){$('spnote').scrollIntoView({block:'nearest'});$('sharerow').scrollIntoView({block:'nearest'})}};
 $('how').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;setHow(b.dataset.h);choosing=quick;splitUI();$('share').select();reveal()};
 // Closing the keyboard makes room for all the choices.
 $('spsay').onclick=()=>{if(quick)return turn('split');$('spsay').focus({preventScroll:true});choosing=!choosing;splitUI();reveal()};
@@ -940,7 +958,23 @@ media.addEventListener('change',paint);paint();
 $('me').onclick=()=>$('pd').showModal();$('pd').onclick=e=>{if(e.target===$('pd'))$('pd').close()};$('pc').onclick=()=>$('pd').close();
 $('upload').onclick=()=>$('photo').click();
 const vv=window.visualViewport;
-if(vv){const fitKeyboard=()=>{const r=document.documentElement.style;r.setProperty('--vvh',vv.height+'px');const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);r.setProperty('--kb',kb+'px');document.documentElement.classList.toggle('kb',kb>120);document.documentElement.classList.toggle('tight',kb>120&&vv.height<312)};vv.addEventListener('resize',fitKeyboard);vv.addEventListener('scroll',fitKeyboard);fitKeyboard()}
+if(vv){
+  const fitKeyboard=()=>{
+    // Measured without the pan offset or pinch zoom, so dragging or zooming never looks like the keyboard closing.
+    const r=document.documentElement,tall=vv.height*vv.scale,keys=Math.max(0,innerHeight-tall),up=keys>120;
+    r.style.setProperty('--vvh',tall+'px');r.style.setProperty('--keys',(up?keys:0)+'px');r.style.setProperty('--pan',(up?vv.offsetTop:0)+'px');r.style.setProperty('--kb',(vv.scale>1.01?keys:Math.max(0,keys-vv.offsetTop))+'px');
+    r.classList.toggle('kb',up);r.classList.toggle('tight',up&&tall<312);
+  };
+  vv.addEventListener('resize',fitKeyboard);vv.addEventListener('scroll',fitKeyboard);fitKeyboard();
+}
+for(const d of document.querySelectorAll('dialog')){
+  // A sheet that has nothing to scroll does not pass the drag on to the page behind it.
+  d.addEventListener('touchmove',e=>{if(e.cancelable&&e.touches.length===1&&d.scrollHeight<=d.clientHeight+1&&!e.target.closest('#again'))e.preventDefault()},{passive:false});
+  // Safari may move the page to show a field; it goes back where it was.
+  const open=d.showModal;let y=0;
+  d.showModal=function(){y=scrollY;open.call(d)};
+  d.addEventListener('close',()=>{if(Math.abs(scrollY-y)>1)scrollTo(0,y)});
+}
 const go=m=>{if(m<'2020-01'||m>'2099-12')return;month=m;showAll=false;$('q').value='';render()};
 $('thismonth').onclick=()=>go(today().slice(0,7));
 $('eye').onclick=()=>{const show=$('pw').type==='password';$('pw').type=show?'text':'password';$('eye').textContent=show?'Hide':'Show';$('eye').setAttribute('aria-pressed',show)};
