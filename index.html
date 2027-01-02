@@ -113,7 +113,7 @@ div.e{cursor:default}
 .e .info span{display:block;font-size:13px;font-weight:500;color:var(--mute)}
 .e .info span.wait{font-weight:700;color:var(--ink)}
 .empty{padding-block:16px;color:var(--mute);text-align:center}
-#more{width:100%;margin-top:12px}
+#more{width:100%;margin-top:12px}#tocheck{width:100%;margin-bottom:12px}#tocheck[aria-pressed=true]{background:var(--ink);color:var(--card)}
 .iou{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px;line-height:1.35;border-bottom:1px solid var(--line)}.iou:first-child{padding-top:0}.iou:last-child{border:0;padding-bottom:0}.iou .mute{display:block}
 .iou button{flex:none;font-size:13px}
 /* bottom bar */
@@ -265,6 +265,7 @@ summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;
     <section class="card" id="owebox" aria-label="Balance between you" hidden><div class="iou"><span><strong id="owe"></strong><span class="mute" id="owe2"></span></span><button type="button" id="settle">Settle up</button></div></section>
     <section class="card" id="sharebox" hidden><div class="head"><h2>Shared expenses</h2></div><div id="shared"></div><button id="sharemore" hidden></button></section>
     <section class="card" id="listbox"><div class="head"><h2>Expenses</h2></div>
+      <button id="tocheck" type="button" hidden></button>
       <input id="q" type="search" placeholder="Search notes or categories" aria-label="Search this month's expenses"><div id="list"></div><button id="more" hidden></button></section>
     <section class="card" id="catbox"><div class="head"><h2>Where it went</h2></div><div id="pie"></div><div id="cats"></div></section>
     <section class="card" id="fc" hidden><p class="mute">Month-end forecast</p><div class="val" id="fore">–</div><p class="mute" id="fore2"></p></section>
@@ -367,7 +368,7 @@ const title=m=>local(m).toLocaleDateString('en-IN',{month:'long',year:'numeric'}
 const add=a=>Math.round(a.reduce((s,x)=>s+x*100,0))/100;
 const money=s=>{const raw=String(s).replace(/[₹\s]/g,''),t=raw.replace(/,/g,'');if(/,\d{0,2}$/.test(raw))return NaN;if(!t)return 0;return /^\d*\.?\d{0,2}$/.test(t)&&+t<1e9?+t:NaN};
 
-let myPhoto='',undoOps=null,token='',me=null,members=[],rows=[],budgets=[],view='me',month=today().slice(0,7),editing=null,dateTouched=false,shared=[],showShared=false,repeats=[],editingRep=null,tt,loads=0,showAll=false;
+let myPhoto='',undoOps=null,token='',me=null,members=[],rows=[],budgets=[],view='me',month=today().slice(0,7),editing=null,dateTouched=false,shared=[],showShared=false,repeats=[],editingRep=null,tt,loads=0,showAll=false,onlyCheck=false;
 // Each person's key opens their own repo and the shared one. The shared one holds totals only.
 const SLOTS=['p1','p2'],REPO=window.CONFIG?.repo;
 let totals={};
@@ -537,19 +538,23 @@ function insights(rs,spent,cur){
 }
 const newestDate=(a,z)=>z.date.localeCompare(a.date);
 const newest=(a,z)=>z.date.localeCompare(a.date)||z.created_at.localeCompare(a.created_at);
+// A card expense the Mac could not recognise, still under Other.
+const unsure=r=>!!r.check&&r.cat==='other';
 function list(){
   const q=$('q').value.trim().toLowerCase();
-  const rs=mine(month).filter(r=>!q||(r.note+' '+(NAME[r.cat]||'Other')).toLowerCase().includes(q)).sort(newest);
+  const need=rows.filter(unsure);if(!need.length)onlyCheck=false;
+  $('tocheck').hidden=!need.length;$('tocheck').setAttribute('aria-pressed',onlyCheck);$('tocheck').textContent=onlyCheck?'Back to all expenses':`${need.length} ${need.length===1?'expense needs':'expenses need'} a category`;
+  const rs=(onlyCheck?need:mine(month)).filter(r=>!q||(r.note+' '+(NAME[r.cat]||'Other')).toLowerCase().includes(q)).sort(newest);
   // Few results would shorten the page and slide the search box behind the keyboard.
   const lb=$('listbox');lb.style.minHeight=q?lb.style.minHeight||Math.min(lb.offsetHeight,innerHeight)+'px':'';
   let last='',h='';
-  const cut=showAll||q?rs.length:5;
-  $('q').hidden=!showAll&&!q;$('more').hidden=q!==''||rs.length<=5;$('more').textContent=showAll?'Show fewer':`Show all ${rs.length}`;
+  const cut=showAll||q||onlyCheck?rs.length:5;
+  $('q').hidden=onlyCheck||!showAll&&!q;$('more').hidden=onlyCheck||q!==''||rs.length<=5;$('more').textContent=showAll?'Show fewer':`Show all ${rs.length}`;
   for(const r of rs.slice(0,cut)){
     if(r.date!==last){last=r.date;h+=`<div class="day"><span>${local(r.date).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}</span><span>${inr(sum(rs.filter(x=>x.date===r.date)))}</span></div>`}
     const c=NAME[r.cat]||'Other',who=esc(partner()?.name||'them');
     const x=r.shared,tag='button',info=!x?'':x.old?`Paid by ${who}`:x.paid===me?`You paid ${inr(x.amount)}, split with ${who}`:`${who} paid ${inr(x.amount)}, split with you`;
-    h+=`<${tag} class="e" data-id="${esc(r.id)}"><span class="lead">${icon(r.cat)}<span class="info">${esc(r.note||c)}${r.note?`<span>${esc(c)}</span>`:''}${info?`<span>${info}</span>`:''}${r.rep?'<span>Monthly</span>':''}${unsynced.has(r.id)||r.shared?.pending?'<span class="wait">Waiting to sync</span>':''}</span></span><strong>${inr(r.amount)}</strong></${tag}>`;
+    h+=`<${tag} class="e" data-id="${esc(r.id)}"><span class="lead">${icon(r.cat)}<span class="info">${esc(r.note||c)}${r.note?`<span>${esc(c)}</span>`:''}${info?`<span>${info}</span>`:''}${r.rep?'<span>Monthly</span>':''}${unsure(r)?'<span class="wait">Needs category</span>':''}${unsynced.has(r.id)||r.shared?.pending?'<span class="wait">Waiting to sync</span>':''}</span></span><strong>${inr(r.amount)}</strong></${tag}>`;
   }
   $('list').innerHTML=h||`<p class="empty">${q?'Nothing this month matches that search.':'No expenses in '+esc(title(month))+' yet. Tap + to log one.'}</p>`;
 }
@@ -640,7 +645,10 @@ function applyOp(f,o){
   if(o.rep&&!f.repeats[o.rep.id]){const {id,...v}=o.rep;f.repeats[id]=v}
   if(o.stop&&f.repeats[o.stop])f.repeats[o.stop].off=true;
   if(o.k==='add'){if(!x)f.expenses.push({...o.e})}
-  else if(o.k==='edit'){if(x){Object.assign(x,o.row);if(!o.row.split)delete x.split;if(o.stop)delete x.rep}}
+  else if(o.k==='edit'){if(x){
+    // Saving a card expense that needed a category settles the others from the same shop too.
+    if(x.check)for(const y of f.expenses)if(y!==x&&unsure(y)&&y.shop===x.shop){y.cat=o.row.cat;y.note=o.row.note;delete y.check}
+    Object.assign(x,o.row);delete x.check;if(!o.row.split)delete x.split;if(o.stop)delete x.rep}}
   else if(o.k==='rep'){if(f.repeats[o.rid])Object.assign(f.repeats[o.rid],o.v)}
   else if(o.k==='tick'){
     const r=f.repeats[o.rid];if(!working(r)||r.last>=o.m)return;
@@ -742,7 +750,7 @@ function gate(msg,form,out){
 }
 function session(s){
   token=s?.token||'';me=s?.me||null;loads++;drawn='';members=[];rows=[];budgets=[];totals={};view='me';myPhoto='';undoOps=null;repeats=[];shared=[];showShared=false;ledger={items:{}};fresh=false;$('toast').hidden=true;chosen='';
-  base=null;barWas={};problem=null;stale='';fails=0;clearTimeout(retry);note('');showAll=false;$('q').value='';$('le').textContent='';$('pw').type='password';$('eye').textContent='Show';$('eye').setAttribute('aria-pressed',false);
+  base=null;barWas={};problem=null;stale='';fails=0;clearTimeout(retry);note('');showAll=false;onlyCheck=false;$('q').value='';$('le').textContent='';$('pw').type='password';$('eye').textContent='Show';$('eye').setAttribute('aria-pressed',false);
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
   if(!me)return gate('Log in to see your money.',true);
   month=today().slice(0,7);
@@ -993,7 +1001,7 @@ for(const d of document.querySelectorAll('dialog')){
   d.showModal=function(){y=scrollY;open.call(d)};
   d.addEventListener('close',()=>{if(Math.abs(scrollY-y)>1)scrollTo(0,y)});
 }
-const go=m=>{if(m<'2020-01'||m>'2099-12')return;month=m;showAll=false;$('q').value='';render()};
+const go=m=>{if(m<'2020-01'||m>'2099-12')return;month=m;showAll=false;onlyCheck=false;$('q').value='';render()};
 $('thismonth').onclick=()=>go(today().slice(0,7));
 $('eye').onclick=()=>{const show=$('pw').type==='password';$('pw').type=show?'text':'password';$('eye').textContent=show?'Hide':'Show';$('eye').setAttribute('aria-pressed',show)};
 $('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;render();scrollTo(0,0)}};
@@ -1022,6 +1030,7 @@ $('reps').onclick=()=>{$('pd').close();$('rd').showModal()};$('rc').onclick=()=>
 $('repadd').onclick=()=>{$('rd').close();openX();$('rp').checked=true;repUI()};
 $('sp').onchange=()=>{shape();if(quick)$($('memo').value?'amt':'memo').focus();else if($('sp').checked)$('spnote').scrollIntoView({block:'nearest'})};$('amt').oninput=splitUI;$('share').oninput=splitUI;
 $('more').onclick=()=>{showAll=!showAll;list()};
+$('tocheck').onclick=()=>{onlyCheck=!onlyCheck;$('q').value='';list()};
 $('prev').onclick=()=>go(shift(month,-1));$('next').onclick=()=>go(shift(month,1));
 $('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b){chosen=b.dataset.d;render()}};
 $('trend').onclick=e=>{const b=e.target.closest('[data-m]');if(b)go(b.dataset.m)};
