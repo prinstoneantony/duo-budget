@@ -16,11 +16,11 @@
 <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:#f2f2f2;--card:#fff;--ink:#0b0b0b;--mute:#5c5c60;--line:#e4e4e6;--fill:#efeff1;--bad:#d0141d;--dot:Doto,ui-monospace,monospace}
+:root{color-scheme:light dark;--bg:#f2f2f2;--card:#fff;--ink:#0b0b0b;--mute:#5c5c60;--line:#e4e4e6;--fill:#efeff1;--bad:#d0141d;--low:#a66300;--verylow:#e0605a;--dot:Doto,ui-monospace,monospace}
 /* Plain variables, not light-dark(), so older iPhones (iOS 16) get their colours too. */
-:root{--c-food:#b7791f;--c-groceries:#3f8f5b;--c-rent:#4a6fc4;--c-bills:#7d62c4;--c-travel:#1f8797;--c-shopping:#bb558a;--c-health:#23897a;--c-fun:#a2672f;--c-emi:#5f6f8a;--c-vice:#8c4a63;--c-other:#77777d;--bg:#f2f2f2;--card:#fff;--ink:#0b0b0b;--mute:#5c5c60;--line:#e4e4e6;--fill:#efeff1;--bad:#d0141d;--good:#1f7a43;--owe:#b0440c}
-:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark;--c-food:#f0b75a;--c-groceries:#7fd09a;--c-rent:#93b0f5;--c-bills:#b9a3f0;--c-travel:#6fd0de;--c-shopping:#f09cc6;--c-health:#6fd6c4;--c-fun:#e3a873;--c-emi:#a9b8d2;--c-vice:#d99ab2;--c-other:#b4b4ba;--bg:#000;--card:#161618;--ink:#f5f5f5;--mute:#a2a2a8;--line:#2c2c30;--fill:#27272a;--bad:#ff5a5f;--good:#7fd09a;--owe:#f4a275}
-@media(prefers-color-scheme:dark){:root:not([data-mode]){--c-food:#f0b75a;--c-groceries:#7fd09a;--c-rent:#93b0f5;--c-bills:#b9a3f0;--c-travel:#6fd0de;--c-shopping:#f09cc6;--c-health:#6fd6c4;--c-fun:#e3a873;--c-emi:#a9b8d2;--c-vice:#d99ab2;--c-other:#b4b4ba;--bg:#000;--card:#161618;--ink:#f5f5f5;--mute:#a2a2a8;--line:#2c2c30;--fill:#27272a;--bad:#ff5a5f;--good:#7fd09a;--owe:#f4a275}}
+:root{--c-food:#b7791f;--c-groceries:#3f8f5b;--c-rent:#4a6fc4;--c-bills:#7d62c4;--c-travel:#1f8797;--c-shopping:#bb558a;--c-health:#23897a;--c-fun:#a2672f;--c-emi:#5f6f8a;--c-vice:#8c4a63;--c-other:#77777d;--bg:#f2f2f2;--card:#fff;--ink:#0b0b0b;--mute:#5c5c60;--line:#e4e4e6;--fill:#efeff1;--bad:#d0141d;--low:#a66300;--verylow:#e0605a;--good:#1f7a43;--owe:#b0440c}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark;--c-food:#f0b75a;--c-groceries:#7fd09a;--c-rent:#93b0f5;--c-bills:#b9a3f0;--c-travel:#6fd0de;--c-shopping:#f09cc6;--c-health:#6fd6c4;--c-fun:#e3a873;--c-emi:#a9b8d2;--c-vice:#d99ab2;--c-other:#b4b4ba;--bg:#000;--card:#161618;--ink:#f5f5f5;--mute:#a2a2a8;--line:#2c2c30;--fill:#27272a;--bad:#ff5a5f;--low:#f0b75a;--verylow:#ff9d96;--good:#7fd09a;--owe:#f4a275}
+@media(prefers-color-scheme:dark){:root:not([data-mode]){--c-food:#f0b75a;--c-groceries:#7fd09a;--c-rent:#93b0f5;--c-bills:#b9a3f0;--c-travel:#6fd0de;--c-shopping:#f09cc6;--c-health:#6fd6c4;--c-fun:#e3a873;--c-emi:#a9b8d2;--c-vice:#d99ab2;--c-other:#b4b4ba;--bg:#000;--card:#161618;--ink:#f5f5f5;--mute:#a2a2a8;--line:#2c2c30;--fill:#27272a;--bad:#ff5a5f;--low:#f0b75a;--verylow:#ff9d96;--good:#7fd09a;--owe:#f4a275}}
 *{box-sizing:border-box;min-width:0}
 html{overflow-anchor:none}html:has(dialog[open]){overflow:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 'Space Grotesk',system-ui,sans-serif;overflow-x:clip;padding-top:env(safe-area-inset-top,0px);font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
@@ -80,6 +80,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .big{font:700 clamp(22px,calc(150cqw/var(--n,8)),46px)/1.15 'Space Grotesk',system-ui,sans-serif;letter-spacing:-.02em;margin-block:0 8px;white-space:nowrap}
 .big small,.val small{font:500 .62em/1 'Space Grotesk',system-ui,sans-serif;margin-right:.1em;vertical-align:.1em}
 .hero .dots{grid-template-columns:repeat(50,minmax(0,1fr));gap:2px;max-width:560px}#key{margin-top:6px;font-size:13px}
+.hero[data-left=low]{--left:var(--low)}.hero[data-left=verylow]{--left:var(--verylow)}.hero[data-left=over]{--left:var(--bad)}.hero .big{color:var(--left,var(--ink))}.hero .dots .on{background:var(--left,var(--ink))}
 .val{font:700 clamp(11px,calc(150cqw/var(--n,8)),24px)/1.3 'Space Grotesk',system-ui,sans-serif;margin-block:0;white-space:nowrap}
 .val small{font:inherit;margin:0;vertical-align:baseline}
 body[data-view=stats] main{padding-top:0}
@@ -441,6 +442,8 @@ function draw(){
   const lead=(both?'Together: ':'')+(!b.total?(month===cur?'spent this month':'total spent'):over?'over budget by':month<cur?'left unspent':'left to spend');
   $('lead').textContent=lead[0].toUpperCase()+lead.slice(1);
   const main=b.total?Math.abs(left):spent;$('big').innerHTML=figure(main);$('big').style.setProperty('--n',Math.max(6,inr(main).length));
+  // Amber from a quarter of the budget left, light red under a tenth, red once over. A finished month only shows red if it went over.
+  document.querySelector('.hero').dataset.left=!b.total?'':over?'over':month!==cur||left>b.total*.25?'':left>=b.total*.1?'low':'verylow';
   drawBar(b.total?dots(100,used/b.total,over,`${pct(used,b.total)}% of the budget used`):'',[me,both,month,b.total].join(),used);
   $('key').textContent=b.total?(over?`${pct(used,b.total)}% of your ${inr(b.total)} budget used.`:`${pct(used,b.total)}% of ${inr(b.total)} used.`.replace(/^u/,'U')):both?'The combined budget appears once you have both set one.':'Set a budget to see it as 100 dots that fill up as you spend.';
   const soon=both||!live_()?0:add(repeats.filter(r=>r.next.startsWith(month)).map(myPart));
