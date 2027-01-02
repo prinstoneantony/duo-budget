@@ -763,7 +763,7 @@ function openX(r,rep){
   $('amt').value=rep?rep.amount:r?r.full:'';$('memo').value=(rep||r)?.note||'';
   let c='food';try{c=localStorage.getItem('lastCat')||c}catch{}
   ($('cat-'+((rep||r)?.cat||c))||$('cat-other')).checked=true;
-  const t=today();if(!r&&month!==t.slice(0,7)){$('date').value=month+'-01';dateTouched=true}else $('date').value=r?r.date:t;
+  $('date').value=r?r.date:today();
   const seen=new Map();
   for(const x of everything().map(y=>({...y,amount:y.full})).sort(newest)){const k=JSON.stringify([x.cat,x.note.toLowerCase(),x.amount]);if(seen.has(k))seen.get(k).n++;else seen.set(k,{...x,n:1})}
   const top=[...seen.values()].filter(x=>x.note||x.n>1).sort((a,z)=>z.n-a.n).slice(0,4);
